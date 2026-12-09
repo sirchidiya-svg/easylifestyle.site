@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>ArrangeWorks | Upload it rough. Print it perfect.</title>
+<style>
+  :root{color-scheme:dark;--ink:#eef0ff;--indigo:#4f46e5;--teal:#0d9488;--bg:#07080f;--card:#141828;--line:#2b3252;--muted:#9aa3c4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+  header h1{font-family:'Poppins','Segoe UI',sans-serif;font-weight:800;letter-spacing:.2px}
+  .motto{font-family:'Poppins','Segoe UI',sans-serif;font-weight:600;font-size:18px}
+  .card h2{font-family:'Poppins','Segoe UI',sans-serif;font-weight:700}
+  label{font-family:'Poppins','Segoe UI',sans-serif;font-weight:600;font-size:13.5px}
+  .btn{font-family:'Poppins','Segoe UI',sans-serif;font-weight:600}
+  nav button{font-family:'Poppins','Segoe UI',sans-serif;font-weight:600}
+  input,select,textarea{font-family:'Poppins','Segoe UI',sans-serif}
+  .steps div{font-family:'Poppins','Segoe UI',sans-serif;font-weight:600}
+  footer{font-family:'Poppins','Segoe UI',sans-serif}
+  header{position:relative;overflow:hidden;background:#833ab4;color:#fff;padding:22px 18px}
+  #waveCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .headerContent{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  @keyframes gradMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  header h1{font-size:34px} header h1 span{color:#ffe9a8}
+  header p{opacity:.92;font-size:14px;margin-top:4px}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:20px;font-size:12px;margin-top:8px}
+  nav{display:flex;gap:8px;padding:12px 18px 0;max-width:1180px;margin:0 auto}
+  nav button{flex:1;padding:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:bold;cursor:pointer}
+  nav button.active{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);background-size:300% 300%;animation:gradMove 7s ease infinite;color:#fff;border:none}
+  main{padding:14px 18px 30px;max-width:1180px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:390px 1fr;gap:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{font-size:20px;margin:14px 0 8px} .card h2:first-child{margin-top:0}
+  label{display:block;font-weight:bold;margin:12px 0 5px;color:#c6cbea}
+  input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15.5px;background:#0c0f1f;color:var(--ink)}
+  textarea{min-height:170px;resize:vertical;line-height:1.5}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;font-weight:600;cursor:pointer;margin-top:10px;font-size:16px}
+  .btn-main,.btn-teal{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#d62976,#fa7e1e,#feda75);background-size:300% 300%;animation:gradMove 7s ease infinite;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.25)}.btn-ghost{background:#232946;color:var(--ink)}
+  .saved{font-size:12.5px;color:var(--teal);font-weight:bold;margin-top:8px;min-height:16px}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:8px}
+  .presetgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset{border:2px solid var(--line);border-radius:12px;padding:11px;cursor:pointer;background:#0c0f1f}
+  .preset b{display:block;font-size:14px;margin-bottom:3px}
+  .preset span{font-size:12px;color:var(--muted);line-height:1.4;display:block}
+  .preset.sel{border-color:var(--indigo);background:#eef0ff}
+  .steps{display:flex;gap:6px;margin-bottom:12px}
+  .steps div{flex:1;text-align:center;font-size:12px;font-weight:bold;background:#1d2340;color:#c6cbea;border-radius:8px;padding:8px 4px}
+  #printArea{position:absolute;left:-10000px;top:0;width:794px}
+  #resultCard{border-radius:22px}
+  #resultCard .docname{font-weight:700;font-size:17.5px;line-height:1.35;word-break:break-word}
+  #resultCard .docmeta{font-size:13px;color:var(--muted);margin-top:3px}
+  .card{border-radius:16px}
+  .sheet{background:#fff;width:794px;max-width:100%;min-height:0;margin:0 auto;padding:70px 64px;box-shadow:0 4px 24px rgba(15,18,38,.12);color:#111}
+  .sheet p{margin-bottom:12px}
+  .sheet .ctr{text-align:center}.sheet .jus{text-align:justify}.sheet .lft{text-align:left}.sheet .rgt{text-align:right}
+  .sheet .hd{font-weight:bold;text-transform:uppercase}
+  .sheet .ttl{font-weight:bold;text-transform:uppercase;text-align:center;text-decoration:underline;margin:18px 0}
+  .sheet .sub{font-weight:bold;margin:16px 0 8px}
+  .sheet .num{padding-left:26px;text-indent:-26px}
+  .sheet .sig{margin-top:30px}
+  canvas#scanCanvas{max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+  input[type=range]{padding:0}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 26px}
+  .empty{color:var(--muted);text-align:center;padding:60px 20px;line-height:1.7}
+  @media print{
+    body{background:#fff;color:#000} header,nav,.controls,footer,#resultCard{display:none!important}
+    main{padding:0}.grid{grid-template-columns:1fr}.card{border:none;padding:0}
+    #printArea{position:static!important;left:0;width:auto}
+    .sheet{box-shadow:none;width:auto;min-height:auto;padding:0}
+    .scanprint{display:none!important} body[data-tab="scan"] .scanprint{display:block!important}
+  }
+  .scanprint{display:none}
+</style>
+</head>
+<body data-tab="arrange">
+<header>
+  <canvas id="waveCanvas"></canvas>
+  <div class="headerContent">
+  <h1>Arrange<span>Works</span></h1>
+  <p class="motto"><strong>Upload it rough. Print it perfect.</strong></p>
+  <p>Pick the arrangement, upload your already typed document, and ArrangeWorks formats it for you, instantly.</p>
+  </div>
+</header>
+<nav>
+  <button id="tabArrange" class="active" onclick="showTab('arrange')">Arrange a Document</button>
+  <button id="tabScan" onclick="showTab('scan')">Scan Cleaner</button>
+</nav>
+<main>
+  <section id="arrangeSection">
+    <div class="grid" id="arrangeGrid">
+      <div class="card controls">
+        <div class="steps"><div>1. Pick arrangement</div><div>2. Upload document</div><div>3. Print or save</div></div>
+
+        <h2>1. Pick the arrangement preset</h2>
+        <label>Arrangement preset</label>
+        <select id="presetSelect" onchange="onPresetPick()">
+          <option value="" selected>Select an arrangement...</option>
+        </select>
+        <p class="hint" id="presetDesc" style="display:none"></p>
+        <button class="btn btn-ghost" id="deleteCustomBtn" style="display:none" onclick="deleteCurrentCustom()">Delete this custom arrangement</button>
+        <p class="hint" id="arrangeHint" style="display:none">Your document is loaded. Pick an arrangement above to see it arranged.</p>
+
+        <h2>2. Upload the typed document</h2>
+        <label>Document file (.docx, .txt, .md or .html)</label>
+        <input type="file" id="fileInput" accept=".docx,.txt,.md,.html,.htm" onchange="handleFile(event)">
+        <div class="saved" id="fileMsg"></div>
+        <label>Or paste the document text here</label>
+        <textarea id="rawText" placeholder="Paste the already typed document here if you are not uploading a file. The arrangement is applied on the right as you paste." oninput="onRaw()"></textarea>
+        <div class="saved" id="savedMsg"></div>
+        
+
+        <button class="btn btn-main" onclick="arrangePrint()">Print / Save as PDF</button>
+        <button class="btn btn-teal" onclick="arrangeWord()">Download as Word (.doc)</button>
+        <button class="btn btn-ghost" onclick="clearAll()">Clear and start another document</button>
+
+        <h2>Make your own arrangement</h2>
+        <label>Arrangement name</label>
+        <input id="cpName" placeholder="e.g. Our Chambers Style">
+        <div class="row">
+          <div><label>Font</label><select id="cpFont"><option>Century Gothic</option><option>Times New Roman</option><option>Calibri</option><option>Georgia</option><option>Arial</option></select></div>
+          <div><label>Text size</label><select id="cpSize"><option>13</option><option>14</option><option selected>14.5</option><option>15</option><option>16</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>Line spacing</label><select id="cpSpacing"><option>1.3</option><option selected>1.5</option><option>1.8</option><option>2</option></select></div>
+          <div><label>Body text</label><select id="cpAlign"><option value="justify">Justified</option><option value="left">Left</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>Headings</label><select id="cpHead"><option value="caps-center">Capital, centred, bold</option><option value="caps-left">Capital, left, bold</option><option value="title-left">Normal case, left, bold</option></select></div>
+          <div><label>Page margins</label><select id="cpMargin"><option value="64">Normal</option><option value="48">Narrow</option><option value="85">Wide</option></select></div>
+        </div>
+        <button class="btn btn-teal" onclick="saveCustom()">Save my arrangement</button>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:180px">
+            <div class="docname" id="docName">Document</div>
+            <div class="docmeta" id="docMeta"></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-main" style="width:auto;margin:0;padding:13px 22px;border-radius:14px" onclick="window.print()">Print</button>
+            <button class="btn btn-ghost" style="width:auto;margin:0;padding:13px 18px;border-radius:14px" onclick="downloadWord()">Word</button>
+          </div>
+        </div>
+      </div>
+      <div id="printArea"><div class="sheet" id="sheet"></div></div>
+    </div>
+  </section>
+
+  <section id="scanSection" style="display:none">
+    <div class="grid">
+      <div class="card controls">
+        <h2>Clean a scanned document</h2>
+        <p class="hint" style="margin-top:0">Copier down? Snap the document with your phone, clean it here, then forward or print it.</p>
+        <label>Document photo</label>
+        <input type="file" id="scanFile" accept="image/*" onchange="loadScan(event)">
+        <label>Brightness</label>
+        <input type="range" id="scBright" min="60" max="170" value="115" oninput="drawScan()">
+        <label>Contrast</label>
+        <input type="range" id="scContrast" min="60" max="200" value="135" oninput="drawScan()">
+        <label>Black and white strength (makes text crisp for printing)</label>
+        <input type="range" id="scThresh" min="0" max="255" value="0" oninput="drawScan()">
+        <p class="hint">Tip: leave Black and white at 0 for a normal clean colour scan. Push it to about 150 to 190 for a sharp black on white printout.</p>
+        <button class="btn btn-ghost" onclick="rotateScan()">Rotate 90 degrees</button>
+        <button class="btn btn-main" onclick="downloadScan()">Download cleaned scan</button>
+        <button class="btn btn-teal" onclick="window.print()">Print cleaned scan</button>
+      </div>
+      <div class="card">
+        <canvas id="scanCanvas" width="800" height="1000"></canvas>
+        <img id="scanPrintImg" class="scanprint" style="max-width:100%">
+      </div>
+    </div>
+  </section>
+</main>
+<footer>ArrangeWorks &middot; <a href="https://easylifestyle.site" target="_blank" rel="noopener" style="color:#7ef0dd;text-decoration:none;font-weight:600">easylifestyle.site product</a> &middot; Upload it rough. Print it perfect.</footer>
+
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+/* ---------------- Arrangement presets ----------------
+   An arrangement is only about LOOK: font, spacing, alignment,
+   how headings, titles, numbered paragraphs and sign-off
+   blocks are placed. The words come from the uploaded document. */
+var BUILTIN = {
+ "court":  {name:"Court Process", desc:"From Sample 001, the law firm motion. Centred court header, underlined titles, numbered paragraphs, counsel sign-off block.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true},
+ "letter": {name:"Official Letter", desc:"Business and office letters. Clean letterhead spacing, justified body, proper sign-off.", font:"Century Gothic", size:14.5, spacing:1.5, align:"justify", head:"caps-center", margin:64},
+ "report": {name:"Formal Report", desc:"Reports and written addresses. Strong section headings, generous spacing for reading.", font:"Times New Roman", size:15, spacing:1.8, align:"justify", head:"caps-left", margin:72},
+ "memo":   {name:"Office Memo / Minutes", desc:"Internal memos and meeting minutes. Left aligned, quick to scan, headings on the left.", font:"Calibri", size:14, spacing:1.45, align:"left", head:"title-left", margin:56},
+ "notice": {name:"Simple Notice", desc:"Notices and announcements. Larger text, centred headings, clear at a glance.", font:"Century Gothic", size:15.5, spacing:1.5, align:"left", head:"caps-center", margin:64}
+};
+var currentPreset = "";
+var docName = "";
+var revealed = false;
+function customPresets(){ try{return JSON.parse(localStorage.getItem("pd2_custom")||"{}")}catch(e){return{}} }
+function allPresets(){ var o={},k; for(k in BUILTIN)o[k]=BUILTIN[k]; var c=customPresets(); for(k in c)o["custom:"+k]=c[k]; return o; }
+
+function fillPresetSelect(){
+  var sel=$("presetSelect"); if(!sel) return;
+  var cur=currentPreset;
+  sel.innerHTML='<option value="">Select an arrangement...</option>';
+  Object.keys(BUILTIN).forEach(function(key){
+    var op=document.createElement("option"); op.value=key; op.textContent=BUILTIN[key].name; sel.appendChild(op);
+  });
+  Object.keys(customPresets()).forEach(function(name){
+    var op=document.createElement("option"); op.value="custom:"+name; op.textContent=name; sel.appendChild(op);
+  });
+  sel.value = allPresets()[cur] ? cur : "";
+  currentPreset = sel.value;
+  updatePresetDesc();
+}
+function updatePresetDesc(){
+  var all=allPresets(), p=all[currentPreset];
+  var d=$("presetDesc");
+  if(p){ d.textContent=p.desc; d.style.display=""; }
+  else{ d.textContent=""; d.style.display="none"; }
+  $("deleteCustomBtn").style.display = currentPreset.indexOf("custom:")===0 ? "" : "none";
+}
+function onPresetPick(){
+  revealed=false;
+  currentPreset=$("presetSelect").value;
+  updatePresetDesc(); render(); saveState();
+}
+function deleteCurrentCustom(){
+  if(currentPreset.indexOf("custom:")!==0) return;
+  var name=currentPreset.slice(7);
+  if(!confirm("Delete your arrangement: "+name+"?")) return;
+  var c=customPresets(); delete c[name]; localStorage.setItem("pd2_custom",JSON.stringify(c));
+  currentPreset=""; fillPresetSelect(); render(); saveState();
+}
+function saveCustom(){
+  var name=$("cpName").value.trim(); if(!name){alert("Give your arrangement a name first.");return;}
+  var c=customPresets();
+  c[name]={name:name, desc:"Your saved arrangement.", font:$("cpFont").value, size:parseFloat($("cpSize").value), spacing:parseFloat($("cpSpacing").value), align:$("cpAlign").value, head:$("cpHead").value, margin:parseInt($("cpMargin").value)};
+  localStorage.setItem("pd2_custom",JSON.stringify(c));
+  currentPreset="custom:"+name; $("cpName").value="";
+  fillPresetSelect(); render(); saveState();
+  alert("Arrangement saved: "+name);
+}
+
+/* ---------------- The arrangement engine ---------------- */
+function isCaps(s){ var t=s.replace(/[^A-Za-z]/g,""); return t.length>=4 && t===t.toUpperCase(); }
+function classify(block, idx, preset){
+  var s=block.trim();
+  if(preset.court && idx<4 && (/^IN THE/i.test(s) || /^BETWEEN/i.test(s) || /^AND$/i.test(s) || /HOLDEN AT/i.test(s)))
+    return "ctr hd";
+  if(/^(DATED|FOR SERVICE ON|SWORN TO|BEFORE ME|LIST OF)/i.test(s)) return "sub";
+  if(/^[\.\-_]{5,}$/.test(s)) return "sig";
+  if(/^\d+(\.\d+)*[\.\)]?\s+/.test(s) && s.length>40) return (preset.align==="justify" ? "num jus" : "num lft");
+  if(isCaps(s) && s.length<=110) return preset.head==="caps-left" ? "sub" : (preset.head==="title-left" ? "sub" : "ttl");
+  if(s.length<=80 && /:$/.test(s)) return "sub";
+  return preset.align==="justify" ? "jus" : "lft";
+}
+function render(){
+  var all=allPresets(), p=all[currentPreset];
+  var raw0=$("rawText").value||"";
+  var card=$("resultCard"), grid=$("arrangeGrid");
+  if(!p || !raw0.trim() || !revealed){
+    card.style.display="none"; if(grid) grid.style.gridTemplateColumns="1fr";
+    $("arrangeHint").style.display = (raw0.trim() && !p) ? "" : "none";
+    return;
+  }
+  $("arrangeHint").style.display="none";
+  card.style.display=""; if(grid) grid.style.gridTemplateColumns="";
+  var name=docName;
+  if(!name){ var firstLine=(raw0.split("\n").map(function(x){return x.trim()}).filter(Boolean)[0]||"Document"); name=firstLine.length>60?firstLine.slice(0,60)+"...":firstLine; }
+  $("docName").textContent=name;
+  var words=raw0.trim().split(/\s+/).length;
+  $("docMeta").textContent=p.name+" arrangement \u00B7 "+words+" words \u00B7 ready to print";
+  var sheet=$("sheet");
+  sheet.style.fontFamily="'"+p.font+"',serif"; sheet.style.fontSize=p.size+"px";
+  sheet.style.lineHeight=p.spacing; sheet.style.padding="70px "+p.margin+"px";
+  var raw=raw0;
+  /* Split into blocks: blank line separates blocks; single lines that
+     look like headings or list items also stand alone. */
+  var blocks=[];
+  raw.replace(/\r/g,"").split(/\n/).forEach(function(line){
+    var t=line.trim(); if(!t) return;
+    if(isCaps(t) && t.length<=110) blocks.push(t);
+    else if(/^\d+(\.\d+)*[\.\)]?\s+/.test(t)) blocks.push(t);
+    else if(blocks.length && !/^(IN THE|BETWEEN|AND$)/i.test(t) && (blocks[blocks.length-1].length<400) && !isCaps(blocks[blocks.length-1]) && !/^\d/.test(blocks[blocks.length-1]))
+      blocks[blocks.length-1]+=" "+t;
+    else blocks.push(t);
+  });
+  sheet.innerHTML = blocks.map(function(b,i){
+    return '<p class="'+classify(b,i,p)+'">'+esc(b)+'</p>';
+  }).join("");
+}
+var stTimer=null;
+function saveState(){
+  clearTimeout(stTimer);
+  stTimer=setTimeout(function(){
+    localStorage.setItem("pd2_state",JSON.stringify({preset:currentPreset, raw:$("rawText").value}));
+    $("savedMsg").textContent="Saved on this device "+new Date().toLocaleTimeString("en-GB")+"."
+  },500);
+}
+function onRaw(){ revealed=false; render(); saveState(); }
+function clearAll(){ if(!confirm("Clear this document and start another?"))return; revealed=false; docName=""; $("rawText").value=""; localStorage.removeItem("pd2_state"); $("fileMsg").textContent=""; render(); }
+function arrangePrint(){
+  if(!($("rawText").value||"").trim()){alert("Upload or paste a document first.");return;}
+  if(!currentPreset){alert("Pick an arrangement first.");return;}
+  revealed=true; render(); window.print();
+}
+function arrangeWord(){
+  if(!($("rawText").value||"").trim()){alert("Upload or paste a document first.");return;}
+  if(!currentPreset){alert("Pick an arrangement first.");return;}
+  revealed=true; render(); downloadWord();
+}
+function downloadWord(){
+  if(!($("rawText").value||"").trim()){alert("Upload or paste a document first.");return;}
+  var blob=new Blob(['<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Document</title></head><body>'+$("sheet").innerHTML+'</body></html>'],{type:"application/msword"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="arranged-document.doc"; a.click();
+}
+
+/* ---------------- Upload: txt, md, html, docx ---------------- */
+function handleFile(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  var name=f.name.toLowerCase();
+  $("fileMsg").textContent="Reading "+f.name+" ...";
+  if(name.endsWith(".docx")){ readDocx(f); }
+  else{
+    var r=new FileReader();
+    r.onload=function(){
+      var txt=r.result;
+      if(name.endsWith(".html")||name.endsWith(".htm")){
+        var doc=new DOMParser().parseFromString(txt,"text/html"); txt=doc.body.innerText;
+      }
+      setRaw(txt, f.name);
+    };
+    r.readAsText(f);
+  }
+}
+function setRaw(txt, fname){
+  revealed=false;
+  docName=(fname||"").replace(/\.(docx|txt|md|html?)$/i,"");
+  $("rawText").value=(txt||"").replace(/\n{3,}/g,"\n\n").trim();
+  $("fileMsg").textContent="Loaded: "+fname+". Arrangement applied on the right.";
+  render(); saveState();
+}
+/* Minimal .docx reader: a docx is a zip; pull word/document.xml,
+   inflate it, and take the paragraph text. */
+async function readDocx(file){
+  try{
+    var buf=new Uint8Array(await file.arrayBuffer());
+    var view=new DataView(buf.buffer);
+    /* find End Of Central Directory */
+    var eocd=-1;
+    for(var i=buf.length-22;i>=0;i--){ if(view.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+    if(eocd<0) throw new Error("not a zip");
+    var count=view.getUint16(eocd+10,true), off=view.getUint32(eocd+16,true);
+    var target=null;
+    for(var n=0;n<count;n++){
+      if(view.getUint32(off,true)!==0x02014b50) break;
+      var method=view.getUint16(off+10,true), csize=view.getUint32(off+20,true);
+      var nlen=view.getUint16(off+28,true), elen=view.getUint16(off+30,true), clen=view.getUint16(off+32,true);
+      var nm=new TextDecoder().decode(buf.slice(off+46,off+46+nlen));
+      if(nm==="word/document.xml"){ target={method:method,csize:csize,off:off}; break; }
+      off+=46+nlen+elen+clen;
+    }
+    if(!target) throw new Error("no document.xml");
+    /* local header offset is stored in central dir at +42 */
+    var lho=view.getUint32(target.off+42,true);
+    var lnlen=view.getUint16(lho+26,true), lelen=view.getUint16(lho+28,true);
+    var start=lho+30+lnlen+lelen;
+    var comp=buf.slice(start,start+target.csize);
+    var xmlBytes;
+    if(target.method===0){ xmlBytes=comp; }
+    else{
+      var ds=new DecompressionStream("deflate-raw");
+      var stream=new Blob([comp]).stream().pipeThrough(ds);
+      xmlBytes=new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    var xml=new TextDecoder().decode(xmlBytes);
+    var doc=new DOMParser().parseFromString(xml,"text/xml");
+    var paras=doc.getElementsByTagName("w:p"), out=[];
+    for(var j=0;j<paras.length;j++){
+      var ts=paras[j].getElementsByTagName("w:t"), line="";
+      for(var k=0;k<ts.length;k++) line+=ts[k].textContent;
+      out.push(line);
+    }
+    setRaw(out.join("\n"), file.name);
+  }catch(e){
+    $("fileMsg").textContent="Could not read that .docx on this device. Save it as .txt, or copy and paste its text instead.";
+  }
+}
+
+/* ---------------- Scan cleaner (unchanged) ---------------- */
+var scanImg=null, scanAngle=0;
+function showTab(t){
+  $("arrangeSection").style.display=t==="arrange"?"":"none";
+  $("scanSection").style.display=t==="scan"?"":"none";
+  $("tabArrange").className=t==="arrange"?"active":"";
+  $("tabScan").className=t==="scan"?"active":"";
+  document.body.setAttribute("data-tab",t);
+}
+function loadScan(ev){ var f=ev.target.files[0]; if(!f)return; var img=new Image(); img.onload=function(){scanImg=img;scanAngle=0;drawScan();}; img.src=URL.createObjectURL(f); }
+function rotateScan(){ scanAngle=(scanAngle+90)%360; drawScan(); }
+function drawScan(){
+  if(!scanImg) return;
+  var cv=$("scanCanvas"), ctx=cv.getContext("2d");
+  var swap=scanAngle%180!==0, W=swap?scanImg.height:scanImg.width, H=swap?scanImg.width:scanImg.height;
+  var scale=Math.min(1,1100/Math.max(W,H));
+  cv.width=Math.round(W*scale); cv.height=Math.round(H*scale);
+  ctx.save(); ctx.translate(cv.width/2,cv.height/2); ctx.rotate(scanAngle*Math.PI/180);
+  ctx.drawImage(scanImg,-scanImg.width*scale/2,-scanImg.height*scale/2,scanImg.width*scale,scanImg.height*scale);
+  ctx.restore();
+  var bright=parseInt($("scBright").value), cont=parseInt($("scContrast").value), th=parseInt($("scThresh").value);
+  var imgData=ctx.getImageData(0,0,cv.width,cv.height), d=imgData.data;
+  var factor=(259*(cont+255))/(255*(259-cont))/2.55;
+  for(var i=0;i<d.length;i+=4){
+    for(var c=0;c<3;c++){ var v=d[i+c]*(bright/100); v=factor*(v-128)+128; d[i+c]=Math.max(0,Math.min(255,v)); }
+    if(th>0){ var g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; var bw=g>=th?255:0; d[i]=d[i+1]=d[i+2]=bw; }
+  }
+  ctx.putImageData(imgData,0,0);
+  $("scanPrintImg").src=cv.toDataURL("image/png");
+}
+function downloadScan(){ if(!scanImg){alert("Choose a document photo first.");return;} var a=document.createElement("a"); a.href=$("scanCanvas").toDataURL("image/png"); a.download="cleaned-scan.png"; a.click(); }
+
+
+/* ---------------- Animated 3D wave header ----------------
+   White wavy grid lines moving in a 3D wave over a background
+   that cycles through the full colour spectrum. */
+(function(){
+  var cv=document.getElementById("waveCanvas"); if(!cv) return;
+  var ctx=cv.getContext("2d"), W=0, H=0, t=0;
+  function size(){
+    var hd=cv.parentElement, dpr=Math.min(window.devicePixelRatio||1,1.5);
+    W=hd.clientWidth; H=hd.clientHeight;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  size(); window.addEventListener("resize",size);
+  function frame(){
+    t+=0.022;
+    /* spectrum background */
+    var g=ctx.createLinearGradient(0,0,W,H);
+    for(var i=0;i<=6;i++){
+      var hue=((t*22)+(i*60))%360;
+      g.addColorStop(i/6,"hsl("+hue+",82%,52%)");
+    }
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    /* 3D wavy white grid: points displaced by two crossing waves,
+       rows nearer the bottom drawn thicker and brighter (depth) */
+    var cols=Math.max(14,Math.floor(W/30)), rows=9;
+    var pts=[];
+    for(var r=0;r<=rows;r++){
+      pts.push([]);
+      for(var c=0;c<=cols;c++){
+        var x=(W/cols)*c, baseY=(H/(rows))*r;
+        var depth=0.45+0.55*(r/rows);
+        var y=baseY + Math.sin(c*0.55 + t*1.6 + r*0.85)*9*depth + Math.cos(c*0.28 - t*1.1 + r*0.4)*6*depth;
+        var xx=x + Math.sin(r*0.9 + t*1.3 + c*0.22)*5*depth;
+        pts[r].push([xx,y,depth]);
+      }
+    }
+    ctx.lineCap="round";
+    for(var r2=0;r2<=rows;r2++){
+      var dpt=pts[r2][0][2];
+      ctx.beginPath();
+      ctx.strokeStyle="rgba(255,255,255,"+(0.28+0.45*dpt)+")";
+      ctx.lineWidth=0.8+1.7*dpt;
+      for(var c2=0;c2<=cols;c2++){ var pt=pts[r2][c2]; if(c2===0)ctx.moveTo(pt[0],pt[1]); else ctx.lineTo(pt[0],pt[1]); }
+      ctx.stroke();
+    }
+    for(var c3=0;c3<=cols;c3++){
+      ctx.beginPath();
+      for(var r3=0;r3<=rows;r3++){ var pt2=pts[r3][c3]; var dp=pt2[2]; ctx.strokeStyle="rgba(255,255,255,"+(0.22+0.4*dp)+")"; ctx.lineWidth=0.7+1.4*dp; if(r3===0)ctx.moveTo(pt2[0],pt2[1]); else ctx.lineTo(pt2[0],pt2[1]); }
+      ctx.stroke();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* init */
+fillPresetSelect();
+try{ var st=JSON.parse(localStorage.getItem("pd2_state")||"null"); if(st){ if(st.raw)$("rawText").value=st.raw; if(st.preset && allPresets()[st.preset]) currentPreset=st.preset; fillPresetSelect(); } }catch(e){}
+render();
+</script>
+</body>
+</html>
