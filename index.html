@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sirchidiya, Digital Services | easylifestyle.site</title>
-<meta name="description" content="Digital services by Sirchidiya in Abuja: professional CVs, inventory software, community management, social media content and simple business websites. Order on WhatsApp, pay by transfer or payment link.">
+<meta name="description" content="Digital services by Sirchidiya in Abuja: professional CVs, inventory software, community management, social media content and simple business websites. Add to cart and order on WhatsApp.">
 <style>
 :root{
   --ink:#0a2540; --muted:#425466; --faint:#8898aa;
@@ -22,22 +22,21 @@ body{font-family:'Century Gothic',CenturyGothic,'Segoe UI',Arial,sans-serif;marg
 a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
-/* ---------- top gradient ribbon (Stripe-style diagonal) ---------- */
-.ribbon{position:relative;height:8px;background:linear-gradient(90deg,#635bff 0%,#a960ee 22%,#ff5fa2 45%,#ff8a5c 68%,#ffc24b 85%,#4ade80 100%)}
+.ribbon{height:8px;background:linear-gradient(90deg,#635bff 0%,#a960ee 22%,#ff5fa2 45%,#ff8a5c 68%,#ffc24b 85%,#4ade80 100%)}
 
-/* ---------- nav ---------- */
-nav.main{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav.main .wrap{display:flex;align-items:center;gap:26px;padding-top:14px;padding-bottom:14px}
+nav.main{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.main .wrap{display:flex;align-items:center;gap:22px;padding-top:14px;padding-bottom:14px}
 .logo{font-size:21px;font-weight:bold;letter-spacing:-.4px;text-decoration:none;margin-right:auto}
 .logo .dot{color:var(--primary)}
-nav.main .links{display:flex;gap:22px;overflow-x:auto}
+nav.main .links{display:flex;gap:20px;align-items:center;overflow-x:auto}
 nav.main .links a{text-decoration:none;font-size:14.5px;color:var(--muted);white-space:nowrap;font-weight:600}
 nav.main .links a:hover{color:var(--ink)}
 .nav-cta{background:var(--ink);color:#fff!important;padding:9px 18px;border-radius:999px}
-.nav-cta:hover{background:#123a63;color:#fff!important}
+.cart-btn{position:relative;background:var(--primary);color:#fff;border:none;border-radius:999px;padding:10px 20px;font-weight:bold;font-size:14.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.cart-btn:hover{background:var(--primary-dark)}
+.cart-count{background:#ff5fa2;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 @media(max-width:720px){nav.main .links a:not(.nav-cta){display:none}}
 
-/* ---------- hero ---------- */
 .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fbfcfe 0%,#ffffff 78%)}
 .hero::before{content:"";position:absolute;inset:0;background:
   radial-gradient(560px 340px at 88% -60px,rgba(169,96,238,.28),rgba(169,96,238,0) 70%),
@@ -45,10 +44,10 @@ nav.main .links a:hover{color:var(--ink)}
   radial-gradient(600px 380px at 105% 30px,rgba(255,138,92,.22),rgba(255,138,92,0) 70%),
   radial-gradient(480px 300px at 45% -120px,rgba(99,91,255,.16),rgba(99,91,255,0) 70%);
   pointer-events:none}
-.hero .wrap{position:relative;padding-top:76px;padding-bottom:84px;max-width:1080px}
+.hero .wrap{position:relative;padding-top:76px;padding-bottom:84px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted);box-shadow:var(--shadow-sm)}
 .eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--wa)}
-.hero h1{font-size:54px;line-height:1.06;letter-spacing:-1.6px;margin:26px 0 20px;max-width:720px;font-weight:bold}
+.hero h1{font-size:54px;line-height:1.06;letter-spacing:-1.6px;margin:26px 0 20px;max-width:720px}
 .hero h1 .grad{background:linear-gradient(92deg,#635bff,#a960ee 45%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.lede{font-size:19.5px;line-height:1.55;color:var(--muted);max-width:600px;margin:0 0 32px}
 .hero .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
@@ -60,13 +59,10 @@ nav.main .links a:hover{color:var(--ink)}
 .btn-wa:hover{background:var(--wa-dark)}
 .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
 .btn-ghost:hover{border-color:#c9d4e0}
-.btn-dark{background:var(--ink);color:#fff}
-.btn-dark:hover{background:#123a63}
 .hero .trust{margin-top:30px;font-size:14px;color:var(--faint);display:flex;gap:20px;flex-wrap:wrap}
 .hero .trust span::before{content:"✓ ";color:var(--wa);font-weight:bold}
 @media(max-width:720px){.hero h1{font-size:37px;letter-spacing:-1px}.hero .wrap{padding-top:52px;padding-bottom:60px}.hero p.lede{font-size:17.5px}}
 
-/* ---------- stats strip ---------- */
 .stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:26px;padding-bottom:26px}
 .stat{text-align:center}
@@ -74,17 +70,14 @@ nav.main .links a:hover{color:var(--ink)}
 .stat .lbl{font-size:13px;color:var(--faint);margin-top:3px}
 @media(max-width:720px){.stats .wrap{grid-template-columns:repeat(2,1fr);gap:20px 10px}}
 
-/* ---------- sections ---------- */
 section{padding:74px 0}
 section.soft{background:var(--soft)}
 .sec-head{max-width:640px;margin-bottom:42px}
-.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
 .kicker{font-size:13px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:var(--primary);margin:0 0 12px}
 .sec-head h2{font-size:36px;letter-spacing:-1px;margin:0 0 12px;line-height:1.15}
 .sec-head p{font-size:17px;color:var(--muted);line-height:1.55;margin:0}
 @media(max-width:720px){section{padding:54px 0}.sec-head h2{font-size:29px}}
 
-/* ---------- service cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px 26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
 .card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--accent,linear-gradient(90deg,#635bff,#a960ee))}
@@ -101,44 +94,18 @@ section.soft{background:var(--soft)}
 .btn-mini{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn-mini:hover{border-color:#c9d4e0}
 
-/* ---------- steps ---------- */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
 .step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;box-shadow:var(--shadow-sm)}
 .step .n{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#635bff,#a960ee);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:14px}
 .step h3{margin:0 0 6px;font-size:16.5px}
 .step p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
 
-/* ---------- invoice panel ---------- */
-.panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-md);padding:34px 32px}
-@media(max-width:720px){.panel{padding:24px 18px}}
-label{display:block;margin:16px 0 6px;font-weight:bold;font-size:13.5px;color:var(--ink)}
-label:first-child{margin-top:0}
-input,select,textarea{width:100%;padding:12px 14px;border:1px solid #cfd9e3;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,91,255,.16)}
-textarea{min-height:120px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:640px){.two{grid-template-columns:1fr}}
-.small{color:var(--muted);font-size:14px;line-height:1.55}
-#parserResult{background:#eefbf3;border:1px solid #bfe8cf;border-radius:12px;padding:14px 16px;margin-top:14px;display:none;white-space:pre-wrap;font-size:14.5px}
-#invoicePreview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;margin-top:20px;display:none;box-shadow:var(--shadow-sm)}
-#invoicePreview h3{margin:0 0 6px;letter-spacing:-.3px}
-.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.form-actions .btn{padding:12px 20px;font-size:14.5px}
-
-/* ---------- payment / faq ---------- */
-.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-@media(max-width:720px){.pay-grid{grid-template-columns:1fr}}
-.pay-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm)}
-.pay-card h3{margin:0 0 8px;font-size:18px}
-.pay-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
-.note-line{margin-top:22px;color:var(--muted);font-size:15px;line-height:1.6}
 .faq-item{border-bottom:1px solid var(--line);padding:20px 0}
 .faq-item:first-child{padding-top:0}
 .faq-item h3{margin:0 0 6px;font-size:17px}
 .faq-item p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.55}
 .faq-item a{color:var(--primary);font-weight:600;text-decoration:none}
 
-/* ---------- final CTA ---------- */
 .final-cta{position:relative;overflow:hidden;border-radius:24px;background:var(--ink);color:#fff;padding:52px 40px;text-align:center}
 .final-cta::before{content:"";position:absolute;inset:0;background:
   radial-gradient(420px 220px at 12% 0%,rgba(99,91,255,.5),rgba(99,91,255,0) 70%),
@@ -147,21 +114,38 @@ textarea{min-height:120px;resize:vertical}
 .final-cta p{position:relative;color:#b9c6d4;font-size:16.5px;margin:0 0 26px}
 .final-cta .btn{position:relative}
 
-/* ---------- footer ---------- */
 footer{background:#fff;border-top:1px solid var(--line);padding:40px 0 46px;color:var(--muted);font-size:14.5px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:flex-start}
 footer strong{color:var(--ink)}
 footer a{color:var(--primary);text-decoration:none;font-weight:600}
 footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
+.mail-btn{display:inline-block;background:var(--ink);color:#fff!important;padding:11px 22px;border-radius:999px;font-weight:bold}
 
-@media print{
-  body{background:#fff}
-  .ribbon,nav.main,.hero,.stats,section.soft,#howSection,#paymentSection,#faqSection,#ctaSection,footer,.noprint{display:none!important}
-  #invoiceSection{display:block!important;padding:0}
-  #invoiceSection .sec-head,#invoiceSection .panel .noprint,#pasteBox,#invoiceForm{display:none!important}
-  .panel{box-shadow:none;border:none;padding:0}
-  #invoicePreview{display:block!important;border:none;box-shadow:none;padding:0}
-}
+/* ---------- cart drawer ---------- */
+#cartOverlay{position:fixed;inset:0;background:rgba(10,37,64,.45);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:80}
+#cartOverlay.open{opacity:1;pointer-events:auto}
+#cartDrawer{position:fixed;top:0;right:0;height:100%;width:400px;max-width:94vw;background:#fff;z-index:90;box-shadow:var(--shadow-lg);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column}
+#cartDrawer.open{transform:translateX(0)}
+#cartDrawer .head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+#cartDrawer .head h3{margin:0;font-size:19px;letter-spacing:-.3px}
+#cartClose{background:var(--soft);border:1px solid var(--line);border-radius:50%;width:36px;height:36px;font-size:17px;cursor:pointer}
+#cartItems{padding:8px 22px;overflow-y:auto;flex:1}
+.cart-item{display:flex;gap:10px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-item .info{flex:1}
+.cart-item .nm{font-weight:bold;font-size:14.5px;line-height:1.35}
+.cart-item .pr{color:var(--muted);font-size:13.5px;margin-top:2px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;line-height:1}
+.qty .qv{font-weight:bold;font-size:14.5px;min-width:18px;text-align:center}
+.rm{background:none;border:none;color:#e0245e;font-size:13px;cursor:pointer;padding:0;margin-top:8px;font-family:inherit;font-weight:600}
+.cart-empty{color:var(--muted);font-size:15px;padding:26px 0;text-align:center}
+#cartFoot{border-top:1px solid var(--line);padding:18px 22px 22px;background:#fff}
+#cartFoot .total-row{display:flex;justify-content:space-between;font-size:17px;font-weight:bold;margin-bottom:4px}
+#cartFoot .fine{font-size:12.5px;color:var(--faint);margin:0 0 14px;line-height:1.5}
+#cartFoot label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+#cartFoot input{width:100%;padding:11px 13px;border:1px solid #cfd9e3;border-radius:10px;font-size:15.5px;font-family:inherit}
+#cartFoot input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,91,255,.16)}
+#checkoutBtn{width:100%;justify-content:center;margin-top:16px}
 </style>
 </head>
 <body>
@@ -173,10 +157,9 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
     <div class="links">
       <a href="#services">Services</a>
       <a href="#how">How It Works</a>
-      <a href="#invoice">Create Invoice</a>
-      <a href="#payment">Payment</a>
       <a href="#faq">FAQ</a>
       <a class="nav-cta" href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">WhatsApp Catalog</a>
+      <button class="cart-btn" type="button" onclick="openCart()">Cart<span class="cart-count" id="cartCount">0</span></button>
     </div>
   </div>
 </nav>
@@ -185,12 +168,12 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
   <div class="wrap">
     <span class="eyebrow"><span class="pulse"></span> Digital services, Abuja, Nigeria</span>
     <h1>Digital work for your business, <span class="grad">done properly.</span></h1>
-    <p class="lede">Professional CVs, inventory software, community management, social media content and business websites. Clear prices, a proper invoice for every job, and delivery you can plan around.</p>
+    <p class="lede">Professional CVs, inventory software, community management, social media content and business websites. Add what you need to the cart, check out on WhatsApp, and get a confirmed order number before you pay.</p>
     <div class="cta-row">
-      <a class="btn btn-wa" href="https://wa.me/2348143300079?text=Hello%20Sirchidiya%2C%20I%20want%20to%20order%20a%20service.%20Please%20send%20me%20the%20details." target="_blank" rel="noopener">Chat on WhatsApp</a>
-      <a class="btn btn-ghost" href="#services">See services and prices</a>
+      <a class="btn btn-primary" href="#services">Browse services</a>
+      <a class="btn btn-ghost" href="https://wa.me/2348143300079?text=Hello%20Sirchidiya%2C%20I%20have%20a%20question%20about%20your%20services." target="_blank" rel="noopener">Ask a question on WhatsApp</a>
     </div>
-    <div class="trust"><span>Invoice before payment</span><span>Deposit first, balance on delivery</span><span>Pay by transfer or payment link</span></div>
+    <div class="trust"><span>Order number for every checkout</span><span>Deposit first, balance on delivery</span><span>Final price confirmed before payment</span></div>
   </div>
 </header>
 
@@ -199,7 +182,7 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
     <div class="stat"><div class="num">5</div><div class="lbl">Services, one place</div></div>
     <div class="stat"><div class="num">₦7,500</div><div class="lbl">Starting price, CV packs</div></div>
     <div class="stat"><div class="num">24 to 48 hrs</div><div class="lbl">CV delivery time</div></div>
-    <div class="stat"><div class="num">100%</div><div class="lbl">Invoice for every order</div></div>
+    <div class="stat"><div class="num">100%</div><div class="lbl">Confirmed order for every job</div></div>
   </div>
 </div>
 
@@ -209,7 +192,7 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
       <div class="sec-head">
         <p class="kicker">Services</p>
         <h2>Everything your business or career needs to move</h2>
-        <p>Pick a service, order on WhatsApp in one tap, and get a written invoice before you pay anything.</p>
+        <p>Add the services you need to your cart, then check out in one tap. Your order goes to WhatsApp with its own order number.</p>
       </div>
       <div class="grid" id="services"></div>
     </div>
@@ -219,84 +202,15 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
     <div class="wrap">
       <div class="sec-head">
         <p class="kicker">How it works</p>
-        <h2>From first message to finished work, in five steps</h2>
+        <h2 id="how">From cart to confirmed order, in five steps</h2>
       </div>
       <div class="steps">
-        <div class="step"><div class="n">1</div><h3>Pick a service</h3><p>Tap Order on WhatsApp on any service, or send a message from the catalog.</p></div>
-        <div class="step"><div class="n">2</div><h3>Agree the job</h3><p>We agree the exact work, price and delivery time together in the chat.</p></div>
-        <div class="step"><div class="n">3</div><h3>Get your invoice</h3><p>You receive a clean invoice from this page, by WhatsApp text or as a PDF.</p></div>
-        <div class="step"><div class="n">4</div><h3>Pay the deposit</h3><p>Pay by bank transfer or the payment link on the invoice. Work starts once it is confirmed.</p></div>
-        <div class="step"><div class="n">5</div><h3>Receive the work</h3><p>Check the delivery, pay the balance if any, and the invoice is marked Paid in Full.</p></div>
+        <div class="step"><div class="n">1</div><h3>Add to cart</h3><p>Pick the services you need and add them to your cart on this page.</p></div>
+        <div class="step"><div class="n">2</div><h3>Check out on WhatsApp</h3><p>One tap sends your order to our WhatsApp with its own order number.</p></div>
+        <div class="step"><div class="n">3</div><h3>Agree the details</h3><p>We confirm the exact work, final price and delivery time with you in the chat.</p></div>
+        <div class="step"><div class="n">4</div><h3>Pay the deposit</h3><p>Pay by bank transfer or payment link. Your order is confirmed once the deposit lands.</p></div>
+        <div class="step"><div class="n">5</div><h3>Receive the work</h3><p>Check the delivery, pay the balance if any, and your order is marked complete.</p></div>
       </div>
-    </div>
-  </section>
-
-  <section id="invoiceSection">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">For Sirchidiya</p>
-        <h2 id="invoice">Invoice Generator</h2>
-        <p>Use this after you agree a job with a customer. Paste their message in the first box and the page fills the form for you, or fill the form yourself.</p>
-      </div>
-      <div class="panel">
-        <div id="pasteBox">
-          <label>Paste the customer message here</label>
-          <textarea id="rawMessage" placeholder="Paste the whole WhatsApp message here, for example:&#10;Hello, my name is Adaeze Musa, my number is 0803 123 4567. I need a CV and cover letter for a bank job. My email is adaeze@example.com. I can pay 7500. I need it by Friday."></textarea>
-          <div class="form-actions noprint">
-            <button class="btn btn-primary" type="button" onclick="parseMessage()">Read Message and Fill the Form</button>
-            <button class="btn btn-ghost" type="button" onclick="document.getElementById('rawMessage').value='';document.getElementById('parserResult').style.display='none'">Clear</button>
-          </div>
-          <div id="parserResult"></div>
-        </div>
-
-        <form id="invoiceForm" onsubmit="return false">
-          <div class="two">
-            <div><label>Customer name</label><input id="cname" placeholder="Customer full name"></div>
-            <div><label>Customer WhatsApp number</label><input id="cphone" placeholder="0803 123 4567 or 2348031234567"></div>
-          </div>
-          <div class="two">
-            <div><label>Customer email, if given</label><input id="cemail" placeholder="customer@example.com"></div>
-            <div><label>Customer business or company, if given</label><input id="cbiz" placeholder="Business name, if any"></div>
-          </div>
-          <label>Service</label>
-          <select id="serviceSelect"></select>
-          <label>Description of the exact work</label>
-          <textarea id="desc" style="min-height:70px" placeholder="For example: CV and cover letter for a bank teller role, delivery by Friday"></textarea>
-          <div class="two">
-            <div><label>Total amount (NGN)</label><input id="amount" type="number" min="0" placeholder="50000"></div>
-            <div><label>Deposit paid or to pay first (NGN)</label><input id="deposit" type="number" min="0" value="0"></div>
-          </div>
-          <div class="two">
-            <div><label>Delivery date or deadline, if agreed</label><input id="due" placeholder="For example: Friday 5 December"></div>
-            <div><label>Payment link, optional, paste a Paystack or Flutterwave link</label><input id="paylink" placeholder="https://paystack.com/pay/..."></div>
-          </div>
-          <label>Extra note</label>
-          <input id="note" placeholder="Anything else the customer should see on the invoice">
-          <div class="form-actions noprint">
-            <button class="btn btn-primary" type="button" onclick="generateInvoice()">Generate Invoice</button>
-            <button class="btn btn-ghost" type="button" onclick="copyInvoice()">Copy Invoice Text</button>
-            <button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save as PDF</button>
-            <button class="btn btn-wa" type="button" onclick="sendInvoiceWhatsApp()">Send to Customer on WhatsApp</button>
-          </div>
-        </form>
-
-        <div id="invoicePreview"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="soft" id="paymentSection">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker">Payment</p>
-        <h2 id="payment">Simple, safe ways to pay</h2>
-        <p>WhatsApp does not collect payment in Nigeria, so payment is made outside WhatsApp in one of two free ways.</p>
-      </div>
-      <div class="pay-grid">
-        <div class="pay-card"><h3>1. Bank transfer</h3><p>No fee at all. The account details are sent in the WhatsApp chat together with your invoice.</p></div>
-        <div class="pay-card"><h3>2. Payment link</h3><p>A Paystack or Flutterwave link sent in the chat. No account subscription and no monthly fee, the provider only takes a small fee from each payment received.</p></div>
-      </div>
-      <p class="note-line">Work starts after the deposit is confirmed by the seller in his own bank app or payment dashboard, not from a screenshot alone. That protects both sides.</p>
     </div>
   </section>
 
@@ -306,10 +220,10 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
         <p class="kicker">FAQ</p>
         <h2 id="faq">Questions, answered</h2>
       </div>
-      <div class="faq-item"><h3>How do I order?</h3><p>Tap any Order on WhatsApp button, or open the <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">WhatsApp Catalog</a> and pick a service.</p></div>
-      <div class="faq-item"><h3>Do I pay in full at once?</h3><p>Normally a deposit first, then the balance on delivery. The exact split is written on your invoice.</p></div>
+      <div class="faq-item"><h3>How do I order?</h3><p>Add the services you need to the cart and tap Check Out. It opens WhatsApp with your order and its order number already written, just press send.</p></div>
+      <div class="faq-item"><h3>Are the cart prices the final prices?</h3><p>The cart shows starting prices. Your final price is confirmed in the WhatsApp chat and written on your invoice before you pay anything.</p></div>
+      <div class="faq-item"><h3>Do I pay in full at once?</h3><p>Normally a deposit first, then the balance on delivery. Your order is confirmed once the deposit is received.</p></div>
       <div class="faq-item"><h3>Where are you based?</h3><p>Abuja, Nigeria, working with customers anywhere online.</p></div>
-      <div class="faq-item"><h3>Can I get an invoice before I pay?</h3><p>Yes. Every order gets an invoice from this page, sent on WhatsApp as text or PDF.</p></div>
     </div>
   </section>
 
@@ -317,8 +231,8 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
     <div class="wrap">
       <div class="final-cta">
         <h2>Ready when you are.</h2>
-        <p>Tell us what you need on WhatsApp and get a price and an invoice today.</p>
-        <a class="btn btn-wa" href="https://wa.me/2348143300079?text=Hello%20Sirchidiya%2C%20I%20want%20to%20order%20a%20service.%20Please%20send%20me%20the%20details." target="_blank" rel="noopener">Start on WhatsApp</a>
+        <p>Add what you need to the cart, or ask us anything on WhatsApp.</p>
+        <a class="btn btn-wa" href="#services">See the services</a>
       </div>
     </div>
   </section>
@@ -328,14 +242,28 @@ footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
   <div class="wrap">
     <div><strong>Sirchidiya, Digital Services</strong><br>easylifestyle.site, Abuja, Nigeria</div>
     <div>WhatsApp: <a href="https://wa.me/2348143300079" target="_blank" rel="noopener">+234 814 330 0079</a><br>Catalog: <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">wa.me/c/2348143300079</a></div>
-    <div>Email: chidiebubeokike@gmail.com<br>X: @sirchidiya | Telegram: @lockinwithemmy</div>
-    <p class="fine">Prices on this page are the current starting prices. The final price for software and websites is confirmed in the chat and written on the invoice before any payment.</p>
+    <div><a class="mail-btn" href="mailto:info@easylifestyle.site?subject=Enquiry%20from%20easylifestyle.site">Email Us</a></div>
+    <p class="fine">Prices on this page are the current starting prices. The final price for software and websites is confirmed in the chat before any payment.</p>
   </div>
 </footer>
 
+<div id="cartOverlay" onclick="closeCart()"></div>
+<aside id="cartDrawer" aria-label="Shopping cart">
+  <div class="head"><h3>Your Cart</h3><button id="cartClose" type="button" onclick="closeCart()">✕</button></div>
+  <div id="cartItems"></div>
+  <div id="cartFoot">
+    <div class="total-row"><span>Starting total</span><span id="cartTotal">₦0</span></div>
+    <p class="fine">Prices are starting prices. Your final price is confirmed on WhatsApp before you pay.</p>
+    <label>Your name</label>
+    <input id="buyerName" placeholder="Your full name">
+    <label>Your WhatsApp number</label>
+    <input id="buyerPhone" placeholder="0803 123 4567">
+    <button class="btn btn-wa" id="checkoutBtn" type="button" onclick="checkout()">Check Out on WhatsApp</button>
+  </div>
+</aside>
+
 <script>
 var MY_WA = "2348143300079";
-var SELLER = "Sirchidiya, Digital Services, Abuja";
 var SERVICES = [
   {id:"cv", name:"Professional CV and Cover Letter", priceLabel:"₦7,500", priceNote:"starting price", min:7500, accent:"linear-gradient(90deg,#635bff,#a960ee)", tag:"For job seekers", points:["Clean, professional CV, tailored to the job","Matching cover letter","ATS friendly format","Delivery in 24 to 48 hours"]},
   {id:"inventory", name:"Inventory Software System", priceLabel:"₦50,000 to ₦150,000", priceNote:"per system", min:50000, accent:"linear-gradient(90deg,#0e9f5a,#4ade80)", tag:"For businesses and offices", points:["Track stock, files, equipment and staff records","Search any item fast","See what is available or assigned","Print reports and records","Excel or Sheets light version also available"]},
@@ -343,28 +271,60 @@ var SERVICES = [
   {id:"content", name:"Social Media Content Pack", priceLabel:"₦150,000", priceNote:"per month", min:150000, accent:"linear-gradient(90deg,#f43f5e,#ff8a5c)", tag:"Monthly content", points:["Captions and post ideas for one full month","Content plan for WhatsApp, Instagram, Facebook or X","Written for your business and your customers"]},
   {id:"website", name:"Simple Business Website", priceLabel:"₦40,000", priceNote:"starting price", min:40000, accent:"linear-gradient(90deg,#0ea5a4,#38bdf8)", tag:"For your business", points:["Home, about, services and contact pages","WhatsApp button so customers reach you fast","Works well on phones","Like this very page"]}
 ];
+function money(n){ return "₦" + Number(n||0).toLocaleString(); }
+function svc(id){ return SERVICES.find(function(s){ return s.id===id; }); }
 
-/* Service cards */
+/* ---------- service cards ---------- */
 var grid = document.getElementById("services");
-var sel = document.getElementById("serviceSelect");
 SERVICES.forEach(function(s, i){
   var card = document.createElement("div"); card.className = "card";
   card.style.setProperty("--accent", s.accent);
   card.innerHTML = '<p class="tag">'+s.tag+'</p><h3>'+s.name+'</h3>'
     + '<div class="price">'+s.priceLabel+' <small>'+s.priceNote+'</small></div><ul>'
     + s.points.map(function(p){return "<li>"+p+"</li>"}).join("")
-    + '</ul><div class="actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+MY_WA+'?text='+encodeURIComponent("Hello Sirchidiya, I want this service: "+s.name+" ("+s.priceLabel+" "+s.priceNote+"). Please send me the details.")+'">Order on WhatsApp</a>'
-    + '<button class="btn btn-mini" type="button" onclick="useService('+i+')">Use in Invoice</button></div>';
+    + '</ul><div class="actions"><button class="btn btn-primary" type="button" onclick="addToCart('+i+')">Add to Cart</button>'
+    + '<a class="btn btn-mini" target="_blank" rel="noopener" href="https://wa.me/'+MY_WA+'?text='+encodeURIComponent("Hello Sirchidiya, I want this service: "+s.name+" ("+s.priceLabel+" "+s.priceNote+"). Please send me the details.")+'">Order on WhatsApp</a></div>';
   grid.appendChild(card);
-  var opt = document.createElement("option"); opt.value = i; opt.textContent = s.name + " , " + s.priceLabel + " " + s.priceNote; sel.appendChild(opt);
 });
-function useService(i){
-  sel.value = i;
-  document.getElementById("amount").value = SERVICES[i].min;
-  document.getElementById("invoiceSection").scrollIntoView({behavior:"smooth"});
-}
 
-/* ---------- Paste a message parser ---------- */
+/* ---------- cart ---------- */
+var cart = [];
+try{ cart = JSON.parse(localStorage.getItem("sirchidiyaCart")||"[]"); if(!Array.isArray(cart)) cart = []; }catch(e){ cart = []; }
+function saveCart(){ try{ localStorage.setItem("sirchidiyaCart", JSON.stringify(cart)); }catch(e){} }
+function cartQty(){ return cart.reduce(function(a,x){ return a + x.qty; }, 0); }
+function cartTotal(){ return cart.reduce(function(a,x){ var s = svc(x.id); return a + (s ? s.min * x.qty : 0); }, 0); }
+function addToCart(i){
+  var id = SERVICES[i].id;
+  var found = cart.find(function(x){ return x.id===id; });
+  if(found) found.qty++; else cart.push({id:id, qty:1});
+  saveCart(); renderCart(); openCart();
+}
+function changeQty(id, d){
+  var it = cart.find(function(x){ return x.id===id; });
+  if(!it) return;
+  it.qty += d;
+  if(it.qty <= 0) cart = cart.filter(function(x){ return x.id!==id; });
+  saveCart(); renderCart();
+}
+function removeItem(id){ cart = cart.filter(function(x){ return x.id!==id; }); saveCart(); renderCart(); }
+function renderCart(){
+  document.getElementById("cartCount").textContent = cartQty();
+  var box = document.getElementById("cartItems");
+  if(!cart.length){ box.innerHTML = '<p class="cart-empty">Your cart is empty.<br>Add a service to get started.</p>'; }
+  else{
+    box.innerHTML = cart.map(function(x){
+      var s = svc(x.id); if(!s) return "";
+      return '<div class="cart-item"><div class="info"><div class="nm">'+s.name+'</div>'
+        + '<div class="pr">'+money(s.min)+' '+s.priceNote+' each</div>'
+        + '<div class="qty"><button type="button" onclick="changeQty(\''+x.id+'\',-1)">−</button><span class="qv">'+x.qty+'</span><button type="button" onclick="changeQty(\''+x.id+'\',1)">+</button></div>'
+        + '<button class="rm" type="button" onclick="removeItem(\''+x.id+'\')">Remove</button></div>'
+        + '<div style="font-weight:bold">'+money(s.min * x.qty)+'</div></div>';
+    }).join("");
+  }
+  document.getElementById("cartTotal").textContent = money(cartTotal());
+}
+function openCart(){ document.getElementById("cartDrawer").classList.add("open"); document.getElementById("cartOverlay").classList.add("open"); }
+function closeCart(){ document.getElementById("cartDrawer").classList.remove("open"); document.getElementById("cartOverlay").classList.remove("open"); }
 function cleanPhone(raw){
   if(!raw) return "";
   var p = raw.replace(/[^\d+]/g,"");
@@ -372,144 +332,32 @@ function cleanPhone(raw){
   if(p.indexOf("0")===0 && p.length===11) p = "234"+p.slice(1);
   return p;
 }
-function findPhone(text){
-  var candidates = text.match(/\+?\d[\d\s().-]{8,22}/g) || [];
-  for(var i=0;i<candidates.length;i++){
-    var d = candidates[i].replace(/\D/g,"");
-    if(d.length===13 && d.indexOf("234")===0 && "789".indexOf(d.charAt(3))>-1) return d;
-    if(d.length===11 && d.charAt(0)==="0" && "789".indexOf(d.charAt(1))>-1) return "234"+d.slice(1);
-    if(d.length===10 && "789".indexOf(d.charAt(0))>-1) return "234"+d;
-  }
-  return "";
-}
-function findAmount(text){
-  var phone = findPhone(text);
-  var t = text;
-  while(/(\d),(\d)/.test(t)){ t = t.replace(/(\d),(\d)/g, "$1$2"); }
-  t = t.replace(/,/g," ");
-  if(phone){ t = t.replace(phone, " "); t = t.replace("0"+phone.slice(3), " "); }
-  t = t.replace(/[\d\s().-]{9,22}/g, function(x){ return x.replace(/\D/g,"").length>=10 ? " " : x; });
-  var m = t.match(/(\d+(?:\.\d+)?)\s?k\b/i);
-  if(m) return Math.round(parseFloat(m[1])*1000);
-  m = t.match(/(?:₦|NGN)\s?(\d{3,9})/i);
-  if(m) return parseInt(m[1],10);
-  m = t.match(/(?:pay|price|amount|budget|cost|charge)[^\d]{0,20}(\d{4,9})/i);
-  if(m) return parseInt(m[1],10);
-  m = t.match(/\bN\s?(\d{4,9})\b/);
-  if(m) return parseInt(m[1],10);
-  return "";
-}
-function findService(text){
-  var t = text.toLowerCase();
-  var rules = [
-    ["inventory", ["inventory","stock software","stock system","warehouse"]],
-    ["cv", ["cv","curriculum","cover letter","resume"]],
-    ["community", ["telegram","discord","community","moderator","moderation","group admin"]],
-    ["content", ["social media","content pack","content for","instagram","facebook page","captions"]],
-    ["website", ["website","web site","a site for","online store"]]
-  ];
-  for(var r=0;r<rules.length;r++){
-    for(var k=0;k<rules[r][1].length;k++){ if(t.indexOf(rules[r][1][k])>-1) return SERVICES.findIndex(function(s){return s.id===rules[r][0]}); }
-  }
-  return -1;
-}
-function parseMessage(){
-  var text = document.getElementById("rawMessage").value || "";
-  var found = [], missing = [];
-  if(!text.trim()){ alert("Paste the customer message first."); return; }
-
-  var phone = findPhone(text);
-  if(phone){ document.getElementById("cphone").value = phone; found.push("Phone: "+phone); } else missing.push("phone");
-
-  var emailM = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-  if(emailM){ document.getElementById("cemail").value = emailM[0]; found.push("Email: "+emailM[0]); }
-
-  var nameM = text.match(/(?:my name is|name is|name:|i am|this is)\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+){0,3})/i);
-  if(nameM){ document.getElementById("cname").value = nameM[1].trim(); found.push("Name: "+nameM[1].trim()); } else missing.push("name");
-
-  var bizM = text.match(/(?:business|company|shop|store)(?:\s+name)?\s*(?:is|:)\s+([A-Za-z0-9 &.'-]{2,50})/i);
-  if(bizM){ document.getElementById("cbiz").value = bizM[1].trim(); found.push("Business: "+bizM[1].trim()); }
-
-  var si = findService(text);
-  if(si>-1){ sel.value = si; found.push("Service: "+SERVICES[si].name); } else missing.push("service");
-
-  var amt = findAmount(text);
-  if(amt){ document.getElementById("amount").value = amt; found.push("Amount: ₦"+Number(amt).toLocaleString()); }
-  else if(si>-1){ document.getElementById("amount").value = SERVICES[si].min; found.push("Amount set to starting price: ₦"+SERVICES[si].min.toLocaleString()); }
-  else missing.push("amount");
-
-  var dueM = text.match(/(?:by|before|deadline[:]?|need it by|deliver by)\s+([A-Za-z]+(?:\s+\d{1,2})?(?:\s+(?:january|february|march|april|may|june|july|august|september|october|november|december))?)/i);
-  if(dueM){ document.getElementById("due").value = dueM[1].trim(); found.push("Deadline: "+dueM[1].trim()); }
-
-  var desc = text.replace(/\s+/g," ").trim();
-  if(desc.length>400) desc = desc.slice(0,400);
-  document.getElementById("desc").value = desc;
-  found.push("Description: filled from the message, edit it to the exact work agreed");
-
-  var box = document.getElementById("parserResult");
-  box.style.display = "block";
-  box.textContent = "Filled in for you:\n- " + found.join("\n- ") + (missing.length ? "\n\nStill missing, type these yourself: " + missing.join(", ") + "." : "\n\nEverything important was found. Check it, then tap Generate Invoice.");
-  document.getElementById("invoiceForm").scrollIntoView({behavior:"smooth"});
-}
-
-/* ---------- Invoice ---------- */
-var lastInvoiceText = "";
-function money(n){ return "₦" + Number(n||0).toLocaleString(); }
-function buildInvoice(){
-  var s = SERVICES[Number(sel.value)];
-  var name = document.getElementById("cname").value.trim() || "Customer";
-  var phone = cleanPhone(document.getElementById("cphone").value.trim());
-  var email = document.getElementById("cemail").value.trim();
-  var biz = document.getElementById("cbiz").value.trim();
-  var desc = document.getElementById("desc").value.trim();
-  var amt = Number(document.getElementById("amount").value||0);
-  var dep = Number(document.getElementById("deposit").value||0);
-  var due = document.getElementById("due").value.trim();
-  var paylink = document.getElementById("paylink").value.trim();
-  var note = document.getElementById("note").value.trim();
+function checkout(){
+  if(!cart.length){ alert("Your cart is empty. Add a service first."); return; }
+  var name = document.getElementById("buyerName").value.trim();
+  var phoneRaw = document.getElementById("buyerPhone").value.trim();
+  if(!name){ alert("Please type your name so we know who the order is for."); return; }
+  if(!phoneRaw){ alert("Please type your WhatsApp number so we can reach you about this order."); return; }
   var today = new Date();
   var stamp = today.toISOString().slice(0,10).replace(/-/g,"");
-  var count = 1;
-  try{ count = (parseInt(localStorage.getItem("invCount")||"0",10)+1); localStorage.setItem("invCount", String(count)); }catch(e){}
-  var no = "INV-" + stamp + "-" + String(count).padStart(3,"0");
+  var orderNo = "ORD-" + stamp + "-" + Math.floor(1000 + Math.random()*9000);
   var lines = [];
-  lines.push("INVOICE " + no);
-  lines.push("Date: " + today.toLocaleDateString("en-GB"));
-  lines.push("From: " + SELLER);
-  lines.push("To: " + name + (biz ? ", " + biz : "") + (phone ? ", " + phone : "") + (email ? ", " + email : ""));
+  lines.push("Hello Sirchidiya, I want to place an order.");
+  lines.push("Order number: " + orderNo);
+  lines.push("Name: " + name);
+  lines.push("My number: " + phoneRaw);
   lines.push("");
-  lines.push("Service: " + s.name);
-  if(desc) lines.push("Work: " + desc);
-  if(due) lines.push("Delivery: " + due);
+  lines.push("My order:");
+  cart.forEach(function(x){ var s = svc(x.id); if(s) lines.push("- " + s.name + " x" + x.qty + " , " + money(s.min * x.qty)); });
   lines.push("");
-  lines.push("Total: " + money(amt));
-  lines.push("Deposit: " + money(dep));
-  lines.push("Balance to pay: " + money(amt - dep));
-  if(paylink) lines.push("Pay here: " + paylink);
-  lines.push("Payment is by bank transfer or the payment link above. Account details are sent in the WhatsApp chat.");
-  if(note) lines.push("Note: " + note);
-  lines.push("");
-  lines.push("Thank you for your business.");
-  return {no:no, text:lines.join("\n"), name:name, phone:phone, amt:amt, dep:dep, service:s.name, due:due};
+  lines.push("Starting total: " + money(cartTotal()));
+  lines.push("Please confirm the final price, the deposit and the delivery time. Thank you.");
+  try{ localStorage.setItem("sirchidiyaLastOrder", JSON.stringify({no:orderNo, name:name, phone:phoneRaw, total:cartTotal(), when:today.toISOString()})); }catch(e){}
+  window.open("https://wa.me/" + MY_WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  cart = []; saveCart(); renderCart(); closeCart();
+  alert("Your order " + orderNo + " has been prepared on WhatsApp. Press send there to place it.");
 }
-function generateInvoice(){
-  var inv = buildInvoice(); lastInvoiceText = inv.text;
-  var p = document.getElementById("invoicePreview");
-  p.style.display = "block";
-  p.innerHTML = "<h3>INVOICE " + inv.no + "</h3><pre style='white-space:pre-wrap;font-family:inherit;font-size:15px'>" + inv.text.replace(/^INVOICE.*\n/,"") + "</pre>";
-  p.scrollIntoView({behavior:"smooth"});
-}
-function copyInvoice(){
-  if(!lastInvoiceText) generateInvoice();
-  if(navigator.clipboard){ navigator.clipboard.writeText(lastInvoiceText).then(function(){ alert("Invoice copied. Paste it anywhere."); }); }
-  else{ alert("Copy is not available on this browser. Long press the invoice text to copy it."); }
-}
-function sendInvoiceWhatsApp(){
-  if(!lastInvoiceText) generateInvoice();
-  var phone = cleanPhone(document.getElementById("cphone").value.trim());
-  if(!phone){ alert("Put the customer WhatsApp number in the form first. Start it with 0 or 234."); return; }
-  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(lastInvoiceText), "_blank");
-}
+renderCart();
 </script>
 </body>
 </html>

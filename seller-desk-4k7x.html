@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Seller Desk | Sirchidiya</title>
+<style>
+:root{--ink:#0a2540;--muted:#425466;--faint:#8898aa;--primary:#635bff;--primary-dark:#4b44d6;--line:#e6ebf1;--soft:#f6f9fc;--wa:#22c064;--wa-dark:#128c4a;--shadow-md:0 8px 24px rgba(10,37,64,.10)}
+*{box-sizing:border-box}
+body{font-family:'Century Gothic',CenturyGothic,'Segoe UI',Arial,sans-serif;margin:0;color:var(--ink);background:var(--soft)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 60px}
+header{padding:34px 0 6px}
+header h1{font-size:28px;letter-spacing:-.6px;margin:0 0 6px}
+header p{color:var(--muted);margin:0;font-size:15px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-md);padding:28px 26px;margin-top:26px}
+.panel h2{margin:0 0 6px;font-size:21px;letter-spacing:-.3px}
+.panel .sub{color:var(--muted);font-size:14.5px;margin:0 0 8px;line-height:1.55}
+label{display:block;margin:14px 0 5px;font-weight:bold;font-size:13.5px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid #cfd9e3;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,91,255,.16)}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:12px 22px;font-weight:bold;cursor:pointer;font-size:14.5px;font-family:inherit;text-decoration:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{background:var(--wa-dark)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#parserResult{background:#eefbf3;border:1px solid #bfe8cf;border-radius:12px;padding:14px 16px;margin-top:14px;display:none;white-space:pre-wrap;font-size:14.5px}
+.preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px;display:none}
+.preview h3{margin:0 0 6px}
+.preview pre{white-space:pre-wrap;font-family:inherit;font-size:15px;margin:0}
+.order-row{border-bottom:1px solid var(--line);padding:10px 0;font-size:14.5px}
+.order-row:last-child{border-bottom:none}
+.order-row .st{color:var(--wa-dark);font-weight:bold}
+/* passcode gate */
+#gate{position:fixed;inset:0;background:linear-gradient(160deg,#0a2540,#1d2f52);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+#gate .box{background:#fff;border-radius:20px;padding:34px 30px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#gate h2{margin:0 0 8px;font-size:22px}
+#gate p{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+#gate input{text-align:center;font-size:18px;letter-spacing:1px}
+#gateErr{color:#e0245e;font-size:14px;min-height:20px;margin-top:10px}
+#desk{display:none}
+@media print{
+  #gate,header,.panel .noprint,#confirmSection{display:none!important}
+  .panel{box-shadow:none;border:none}
+  #invoicePreview{display:block!important;border:none}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h2>Sirchidiya Seller Desk</h2>
+    <p>This page is private. Type your passcode to enter.</p>
+    <input id="gateInput" type="password" placeholder="Passcode" autocomplete="off">
+    <div id="gateErr"></div>
+    <button class="btn btn-primary" type="button" onclick="tryGate()" style="width:100%;justify-content:center">Enter</button>
+  </div>
+</div>
+
+<div id="desk">
+  <div class="wrap">
+    <header>
+      <h1>Seller Desk</h1>
+      <p>Private page for Sirchidiya only. Confirm customer orders here, and build invoices with the generator below.</p>
+    </header>
+
+    <div class="panel" id="confirmSection">
+      <h2>Confirm an Order</h2>
+      <p class="sub">When a customer checks out, their WhatsApp message carries an order number like ORD-20261209-1234. When their payment lands in your bank app, type the order number here to confirm it, then send the customer their confirmation.</p>
+      <div class="two">
+        <div><label>Order number from the customer's message</label><input id="ordNo" placeholder="ORD-20261209-1234"></div>
+        <div><label>Amount received (NGN)</label><input id="ordAmt" type="number" min="0" placeholder="37500"></div>
+      </div>
+      <div class="two">
+        <div><label>Customer name</label><input id="ordName" placeholder="Customer full name"></div>
+        <div><label>Customer WhatsApp number</label><input id="ordPhone" placeholder="0803 123 4567"></div>
+      </div>
+      <div class="two">
+        <div><label>Payment status</label>
+          <select id="ordStatus">
+            <option value="Deposit confirmed">Deposit confirmed</option>
+            <option value="Paid in full">Paid in full</option>
+          </select>
+        </div>
+        <div><label>What the order is for</label><input id="ordWhat" placeholder="For example: CV and cover letter pack"></div>
+      </div>
+      <div class="actions noprint">
+        <button class="btn btn-primary" type="button" onclick="confirmOrder()">Generate Confirmation</button>
+        <button class="btn btn-ghost" type="button" onclick="copyConfirm()">Copy Confirmation</button>
+        <button class="btn btn-wa" type="button" onclick="sendConfirm()">Send to Customer on WhatsApp</button>
+      </div>
+      <div class="preview" id="confirmPreview"></div>
+      <div id="confirmedList" style="margin-top:20px"></div>
+    </div>
+
+    <div class="panel" id="invoiceSection">
+      <h2>Invoice Generator</h2>
+      <p class="sub">Paste the customer message and the form fills itself, or fill the form by hand. If the customer already has an order number from checkout, type it in and the invoice will carry that same number.</p>
+      <div id="pasteBox">
+        <label>Paste the customer message here</label>
+        <textarea id="rawMessage" placeholder="Paste the whole WhatsApp message here, including the order number if they checked out on the site."></textarea>
+        <div class="actions noprint">
+          <button class="btn btn-primary" type="button" onclick="parseMessage()">Read Message and Fill the Form</button>
+          <button class="btn btn-ghost" type="button" onclick="document.getElementById('rawMessage').value='';document.getElementById('parserResult').style.display='none'">Clear</button>
+        </div>
+        <div id="parserResult"></div>
+      </div>
+
+      <form id="invoiceForm" onsubmit="return false">
+        <div class="two">
+          <div><label>Order number, if the customer has one</label><input id="invOrderNo" placeholder="ORD-20261209-1234, optional"></div>
+          <div><label>Customer name</label><input id="cname" placeholder="Customer full name"></div>
+        </div>
+        <div class="two">
+          <div><label>Customer WhatsApp number</label><input id="cphone" placeholder="0803 123 4567 or 2348031234567"></div>
+          <div><label>Customer email, if given</label><input id="cemail" placeholder="customer@example.com"></div>
+        </div>
+        <div class="two">
+          <div><label>Customer business or company, if given</label><input id="cbiz" placeholder="Business name, if any"></div>
+          <div><label>Service</label><select id="serviceSelect"></select></div>
+        </div>
+        <label>Description of the exact work</label>
+        <textarea id="desc" style="min-height:70px" placeholder="For example: CV and cover letter for a bank teller role, delivery by Friday"></textarea>
+        <div class="two">
+          <div><label>Total amount (NGN)</label><input id="amount" type="number" min="0" placeholder="50000"></div>
+          <div><label>Deposit paid or to pay first (NGN)</label><input id="deposit" type="number" min="0" value="0"></div>
+        </div>
+        <div class="two">
+          <div><label>Delivery date or deadline, if agreed</label><input id="due" placeholder="For example: Friday 5 December"></div>
+          <div><label>Payment link, optional</label><input id="paylink" placeholder="https://paystack.com/pay/..."></div>
+        </div>
+        <label>Extra note</label>
+        <input id="note" placeholder="Anything else the customer should see on the invoice">
+        <div class="actions noprint">
+          <button class="btn btn-primary" type="button" onclick="generateInvoice()">Generate Invoice</button>
+          <button class="btn btn-ghost" type="button" onclick="copyInvoice()">Copy Invoice Text</button>
+          <button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save as PDF</button>
+          <button class="btn btn-wa" type="button" onclick="sendInvoiceWhatsApp()">Send Invoice to Customer on WhatsApp</button>
+        </div>
+      </form>
+
+      <div class="preview" id="invoicePreview"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- passcode gate ---------- */
+var PASSCODE = "lockin2026";
+function tryGate(){
+  var v = document.getElementById("gateInput").value.trim();
+  if(v === PASSCODE){
+    try{ sessionStorage.setItem("deskOpen","1"); }catch(e){}
+    showDesk();
+  } else {
+    document.getElementById("gateErr").textContent = "Wrong passcode. Try again.";
+  }
+}
+function showDesk(){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("desk").style.display = "block";
+  renderConfirmed();
+}
+document.getElementById("gateInput").addEventListener("keydown", function(e){ if(e.key === "Enter") tryGate(); });
+try{ if(sessionStorage.getItem("deskOpen") === "1") showDesk(); }catch(e){}
+
+/* ---------- shared helpers ---------- */
+var MY_WA = "2348143300079";
+var SELLER = "Sirchidiya, Digital Services, Abuja";
+function money(n){ return "₦" + Number(n||0).toLocaleString(); }
+function cleanPhone(raw){
+  if(!raw) return "";
+  var p = raw.replace(/[^\d+]/g,"");
+  if(p.indexOf("+234")===0) p = p.slice(1);
+  if(p.indexOf("0")===0 && p.length===11) p = "234"+p.slice(1);
+  return p;
+}
+
+/* ---------- confirm an order ---------- */
+var lastConfirmText = "";
+function getConfirmed(){ try{ var a = JSON.parse(localStorage.getItem("sirchidiyaConfirmed")||"[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function confirmOrder(){
+  var no = document.getElementById("ordNo").value.trim().toUpperCase();
+  var amt = Number(document.getElementById("ordAmt").value||0);
+  var name = document.getElementById("ordName").value.trim();
+  var phone = cleanPhone(document.getElementById("ordPhone").value.trim());
+  var status = document.getElementById("ordStatus").value;
+  var what = document.getElementById("ordWhat").value.trim();
+  if(!no){ alert("Type the order number from the customer's message first."); return; }
+  if(!name){ alert("Type the customer name."); return; }
+  var lines = [];
+  lines.push("ORDER CONFIRMED");
+  lines.push("Order number: " + no);
+  lines.push("From: " + SELLER);
+  lines.push("To: " + name);
+  if(what) lines.push("Order: " + what);
+  lines.push("Amount received: " + money(amt));
+  lines.push("Status: " + status);
+  lines.push("Date confirmed: " + new Date().toLocaleDateString("en-GB"));
+  lines.push("");
+  lines.push(status === "Paid in full" ? "Your order is fully paid. Thank you for your business." : "Your deposit is confirmed and work has started. The balance is due on delivery.");
+  lastConfirmText = lines.join("\n");
+  var p = document.getElementById("confirmPreview");
+  p.style.display = "block";
+  p.innerHTML = "<h3>Confirmation ready</h3><pre>" + lastConfirmText + "</pre>";
+  var list = getConfirmed();
+  list = list.filter(function(x){ return x.no !== no; });
+  list.unshift({no:no, name:name, phone:phone, amt:amt, status:status, what:what, when:new Date().toISOString()});
+  try{ localStorage.setItem("sirchidiyaConfirmed", JSON.stringify(list.slice(0,50))); }catch(e){}
+  renderConfirmed();
+  p.scrollIntoView({behavior:"smooth"});
+}
+function renderConfirmed(){
+  var list = getConfirmed();
+  var box = document.getElementById("confirmedList");
+  if(!box) return;
+  if(!list.length){ box.innerHTML = ""; return; }
+  box.innerHTML = "<h3 style='margin:0 0 4px;font-size:16px'>Confirmed on this device</h3>" + list.map(function(x){
+    return "<div class='order-row'><strong>" + x.no + "</strong> , " + x.name + " , " + money(x.amt) + " , <span class='st'>" + x.status + "</span><br><span style='color:#8898aa;font-size:13px'>" + new Date(x.when).toLocaleString("en-GB") + (x.what ? " , " + x.what : "") + "</span></div>";
+  }).join("");
+}
+function copyConfirm(){
+  if(!lastConfirmText){ alert("Generate the confirmation first."); return; }
+  if(navigator.clipboard){ navigator.clipboard.writeText(lastConfirmText).then(function(){ alert("Confirmation copied."); }); }
+  else alert("Copy is not available on this browser. Long press the text to copy it.");
+}
+function sendConfirm(){
+  if(!lastConfirmText){ alert("Generate the confirmation first."); return; }
+  var phone = cleanPhone(document.getElementById("ordPhone").value.trim());
+  if(!phone){ alert("Put the customer WhatsApp number in first."); return; }
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(lastConfirmText), "_blank");
+}
+
+/* ---------- invoice generator ---------- */
+var SERVICES = [
+  {id:"cv", name:"Professional CV and Cover Letter", priceLabel:"₦7,500 starting price", min:7500},
+  {id:"inventory", name:"Inventory Software System", priceLabel:"₦50,000 to ₦150,000", min:50000},
+  {id:"community", name:"Online Community Management and Moderation", priceLabel:"₦75,000 per week", min:75000},
+  {id:"content", name:"Social Media Content Pack", priceLabel:"₦150,000 per month", min:150000},
+  {id:"website", name:"Simple Business Website", priceLabel:"₦40,000 starting price", min:40000}
+];
+var sel = document.getElementById("serviceSelect");
+SERVICES.forEach(function(s, i){
+  var opt = document.createElement("option"); opt.value = i; opt.textContent = s.name + " , " + s.priceLabel; sel.appendChild(opt);
+});
+function findPhone(text){
+  var candidates = text.match(/\+?\d[\d\s().-]{8,22}/g) || [];
+  for(var i=0;i<candidates.length;i++){
+    var d = candidates[i].replace(/\D/g,"");
+    if(d.length===13 && d.indexOf("234")===0 && "789".indexOf(d.charAt(3))>-1) return d;
+    if(d.length===11 && d.charAt(0)==="0" && "789".indexOf(d.charAt(1))>-1) return "234"+d.slice(1);
+    if(d.length===10 && "789".indexOf(d.charAt(0))>-1) return "234"+d;
+  }
+  return "";
+}
+function findAmount(text){
+  var phone = findPhone(text);
+  var t = text;
+  while(/(\d),(\d)/.test(t)){ t = t.replace(/(\d),(\d)/g, "$1$2"); }
+  t = t.replace(/,/g," ");
+  if(phone){ t = t.replace(phone, " "); t = t.replace("0"+phone.slice(3), " "); }
+  t = t.replace(/[\d\s().-]{9,22}/g, function(x){ return x.replace(/\D/g,"").length>=10 ? " " : x; });
+  t = t.replace(/ORD-\d{8}-\d{4}/gi, " ");
+  var m = t.match(/(\d+(?:\.\d+)?)\s?k\b/i);
+  if(m) return Math.round(parseFloat(m[1])*1000);
+  m = t.match(/(?:₦|NGN)\s?(\d{3,9})/i);
+  if(m) return parseInt(m[1],10);
+  m = t.match(/(?:pay|price|amount|budget|cost|charge|total)[^\d]{0,20}(\d{4,9})/i);
+  if(m) return parseInt(m[1],10);
+  m = t.match(/\bN\s?(\d{4,9})\b/);
+  if(m) return parseInt(m[1],10);
+  return "";
+}
+function findService(text){
+  var t = text.toLowerCase();
+  var rules = [
+    ["inventory", ["inventory","stock software","stock system","warehouse"]],
+    ["cv", ["cv","curriculum","cover letter","resume"]],
+    ["community", ["telegram","discord","community","moderator","moderation","group admin"]],
+    ["content", ["social media","content pack","content for","instagram","facebook page","captions"]],
+    ["website", ["website","web site","a site for","online store"]]
+  ];
+  for(var r=0;r<rules.length;r++){
+    for(var k=0;k<rules[r][1].length;k++){ if(t.indexOf(rules[r][1][k])>-1) return SERVICES.findIndex(function(s){return s.id===rules[r][0]}); }
+  }
+  return -1;
+}
+function parseMessage(){
+  var text = document.getElementById("rawMessage").value || "";
+  var found = [], missing = [];
+  if(!text.trim()){ alert("Paste the customer message first."); return; }
+
+  var ordM = text.match(/ORD-\d{8}-\d{4}/i);
+  if(ordM){ document.getElementById("invOrderNo").value = ordM[0].toUpperCase(); found.push("Order number: "+ordM[0].toUpperCase()); }
+
+  var phone = findPhone(text);
+  if(phone){ document.getElementById("cphone").value = phone; found.push("Phone: "+phone); } else missing.push("phone");
+
+  var emailM = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  if(emailM){ document.getElementById("cemail").value = emailM[0]; found.push("Email: "+emailM[0]); }
+
+  var nameM = text.match(/(?:my name is|name is|name:|i am|this is|^Name:\s*)([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+){0,3})/im);
+  if(nameM){ document.getElementById("cname").value = nameM[1].trim(); found.push("Name: "+nameM[1].trim()); } else missing.push("name");
+
+  var bizM = text.match(/(?:business|company|shop|store)(?:\s+name)?\s*(?:is|:)\s+([A-Za-z0-9 &.'-]{2,50})/i);
+  if(bizM){ document.getElementById("cbiz").value = bizM[1].trim(); found.push("Business: "+bizM[1].trim()); }
+
+  var si = findService(text);
+  if(si>-1){ sel.value = si; found.push("Service: "+SERVICES[si].name); } else missing.push("service");
+
+  var amt = findAmount(text);
+  if(amt){ document.getElementById("amount").value = amt; found.push("Amount: ₦"+Number(amt).toLocaleString()); }
+  else if(si>-1){ document.getElementById("amount").value = SERVICES[si].min; found.push("Amount set to starting price: ₦"+SERVICES[si].min.toLocaleString()); }
+  else missing.push("amount");
+
+  var dueM = text.match(/(?:by|before|deadline[:]?|need it by|deliver by)\s+([A-Za-z]+(?:\s+\d{1,2})?(?:\s+(?:january|february|march|april|may|june|july|august|september|october|november|december))?)/i);
+  if(dueM){ document.getElementById("due").value = dueM[1].trim(); found.push("Deadline: "+dueM[1].trim()); }
+
+  var desc = text.replace(/\s+/g," ").trim();
+  if(desc.length>400) desc = desc.slice(0,400);
+  document.getElementById("desc").value = desc;
+  found.push("Description: filled from the message, edit it to the exact work agreed");
+
+  var box = document.getElementById("parserResult");
+  box.style.display = "block";
+  box.textContent = "Filled in for you:\n- " + found.join("\n- ") + (missing.length ? "\n\nStill missing, type these yourself: " + missing.join(", ") + "." : "\n\nEverything important was found. Check it, then tap Generate Invoice.");
+  document.getElementById("invoiceForm").scrollIntoView({behavior:"smooth"});
+}
+
+var lastInvoiceText = "";
+function buildInvoice(){
+  var s = SERVICES[Number(sel.value)];
+  var name = document.getElementById("cname").value.trim() || "Customer";
+  var phone = cleanPhone(document.getElementById("cphone").value.trim());
+  var email = document.getElementById("cemail").value.trim();
+  var biz = document.getElementById("cbiz").value.trim();
+  var desc = document.getElementById("desc").value.trim();
+  var amt = Number(document.getElementById("amount").value||0);
+  var dep = Number(document.getElementById("deposit").value||0);
+  var due = document.getElementById("due").value.trim();
+  var paylink = document.getElementById("paylink").value.trim();
+  var note = document.getElementById("note").value.trim();
+  var today = new Date();
+  var givenNo = document.getElementById("invOrderNo").value.trim().toUpperCase();
+  var no;
+  if(givenNo){ no = givenNo; }
+  else{
+    var stamp = today.toISOString().slice(0,10).replace(/-/g,"");
+    var count = 1;
+    try{ count = (parseInt(localStorage.getItem("invCount")||"0",10)+1); localStorage.setItem("invCount", String(count)); }catch(e){}
+    no = "INV-" + stamp + "-" + String(count).padStart(3,"0");
+  }
+  var lines = [];
+  lines.push("INVOICE " + no);
+  lines.push("Date: " + today.toLocaleDateString("en-GB"));
+  lines.push("From: " + SELLER);
+  lines.push("To: " + name + (biz ? ", " + biz : "") + (phone ? ", " + phone : "") + (email ? ", " + email : ""));
+  lines.push("");
+  lines.push("Service: " + s.name);
+  if(desc) lines.push("Work: " + desc);
+  if(due) lines.push("Delivery: " + due);
+  lines.push("");
+  lines.push("Total: " + money(amt));
+  lines.push("Deposit: " + money(dep));
+  lines.push("Balance to pay: " + money(amt - dep));
+  if(paylink) lines.push("Pay here: " + paylink);
+  lines.push("Payment is by bank transfer or the payment link above. Account details are sent in the WhatsApp chat.");
+  if(note) lines.push("Note: " + note);
+  lines.push("");
+  lines.push("Thank you for your business.");
+  return {no:no, text:lines.join("\n")};
+}
+function generateInvoice(){
+  var inv = buildInvoice(); lastInvoiceText = inv.text;
+  var p = document.getElementById("invoicePreview");
+  p.style.display = "block";
+  p.innerHTML = "<h3>INVOICE " + inv.no + "</h3><pre>" + inv.text.replace(/^INVOICE.*\n/,"") + "</pre>";
+  p.scrollIntoView({behavior:"smooth"});
+}
+function copyInvoice(){
+  if(!lastInvoiceText) generateInvoice();
+  if(navigator.clipboard){ navigator.clipboard.writeText(lastInvoiceText).then(function(){ alert("Invoice copied. Paste it anywhere."); }); }
+  else alert("Copy is not available on this browser. Long press the invoice text to copy it.");
+}
+function sendInvoiceWhatsApp(){
+  if(!lastInvoiceText) generateInvoice();
+  var phone = cleanPhone(document.getElementById("cphone").value.trim());
+  if(!phone){ alert("Put the customer WhatsApp number in the form first. Start it with 0 or 234."); return; }
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(lastInvoiceText), "_blank");
+}
+</script>
+</body>
+</html>
