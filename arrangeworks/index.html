@@ -100,6 +100,14 @@
         <select id="presetSelect" onchange="onPresetPick()">
           <option value="" selected>Select an arrangement...</option>
         </select>
+        <div id="legalRow" style="display:none">
+          <label>Particular legal document</label>
+          <select id="legalSelect" onchange="onLegalPick()">
+            <option value="" selected>Select the particular document...</option>
+            <option value="court">Court Process: motions, affidavits, written addresses</option>
+            <option value="appeal">Appeal Process: notices of appeal, grounds, particulars</option>
+          </select>
+        </div>
         <p class="hint" id="presetDesc" style="display:none"></p>
         <button class="btn btn-ghost" id="deleteCustomBtn" style="display:none" onclick="deleteCurrentCustom()">Delete this custom arrangement</button>
         <p class="hint" id="arrangeHint" style="display:none">Your document is loaded. Pick an arrangement above to see it arranged.</p>
@@ -187,8 +195,9 @@ function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
    how headings, titles, numbered paragraphs and sign-off
    blocks are placed. The words come from the uploaded document. */
 var BUILTIN = {
- "court":  {name:"Court Process", desc:"From Sample 001, the law firm motion. Centred court header, underlined titles, numbered paragraphs, counsel sign-off block.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true},
- "appeal": {name:"Appeal Process", desc:"From Samples 002 and 003, the appeal documents. Court of Appeal and Supreme Court headers, appeal and suit numbers, grounds of appeal with particulars of error, reliefs and persons affected.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true, appeal:true},
+ "legal":  {name:"Legal Documents", desc:"Court and appeal documents in one place. Pick Legal Documents, then choose the particular one: Court Process for trial court work, or Appeal Process for appeal work.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true, legal:true},
+ "court":  {name:"Court Process", hidden:true, desc:"From Sample 001, the law firm motion. Centred court header, underlined titles, numbered paragraphs, counsel sign-off block.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true},
+ "appeal": {name:"Appeal Process", hidden:true, desc:"From Samples 002 and 003, the appeal documents. Court of Appeal and Supreme Court headers, appeal and suit numbers, grounds of appeal with particulars of error, reliefs and persons affected.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true, appeal:true},
  "letter": {name:"Official Letter", desc:"Business and office letters. Clean letterhead spacing, justified body, proper sign-off.", font:"Century Gothic", size:14.5, spacing:1.5, align:"justify", head:"caps-center", margin:64},
  "report": {name:"Formal Report", desc:"Reports and written addresses. Strong section headings, generous spacing for reading.", font:"Times New Roman", size:15, spacing:1.8, align:"justify", head:"caps-left", margin:72},
  "memo":   {name:"Office Memo / Minutes", desc:"Internal memos and meeting minutes. Left aligned, quick to scan, headings on the left.", font:"Calibri", size:14, spacing:1.45, align:"left", head:"title-left", margin:56},
@@ -197,14 +206,17 @@ var BUILTIN = {
 var currentPreset = "";
 var docName = "";
 var revealed = false;
+var legalChoice = "";
 function customPresets(){ try{return JSON.parse(localStorage.getItem("pd2_custom")||"{}")}catch(e){return{}} }
 function allPresets(){ var o={},k; for(k in BUILTIN)o[k]=BUILTIN[k]; var c=customPresets(); for(k in c)o["custom:"+k]=c[k]; return o; }
 
+function effPreset(){ var all=allPresets(); if(currentPreset==="legal") return legalChoice ? all[legalChoice] : null; return all[currentPreset]||null; }
 function fillPresetSelect(){
   var sel=$("presetSelect"); if(!sel) return;
   var cur=currentPreset;
   sel.innerHTML='<option value="">Select an arrangement...</option>';
   Object.keys(BUILTIN).forEach(function(key){
+    if(BUILTIN[key].hidden) return;
     var op=document.createElement("option"); op.value=key; op.textContent=BUILTIN[key].name; sel.appendChild(op);
   });
   Object.keys(customPresets()).forEach(function(name){
@@ -215,15 +227,21 @@ function fillPresetSelect(){
   updatePresetDesc();
 }
 function updatePresetDesc(){
-  var all=allPresets(), p=all[currentPreset];
+  var all=allPresets(), p=effPreset()||all[currentPreset];
   var d=$("presetDesc");
   if(p){ d.textContent=p.desc; d.style.display=""; }
   else{ d.textContent=""; d.style.display="none"; }
   $("deleteCustomBtn").style.display = currentPreset.indexOf("custom:")===0 ? "" : "none";
+  $("legalRow").style.display = currentPreset==="legal" ? "" : "none";
 }
 function onPresetPick(){
   revealed=false;
   currentPreset=$("presetSelect").value;
+  updatePresetDesc(); render(); saveState();
+}
+function onLegalPick(){
+  revealed=false;
+  legalChoice=$("legalSelect").value;
   updatePresetDesc(); render(); saveState();
 }
 function deleteCurrentCustom(){
@@ -260,7 +278,7 @@ function classify(block, idx, preset){
   return preset.align==="justify" ? "jus" : "lft";
 }
 function render(){
-  var all=allPresets(), p=all[currentPreset];
+  var p=effPreset();
   var raw0=$("rawText").value||"";
   var card=$("resultCard"), grid=$("arrangeGrid");
   if(!p || !raw0.trim() || !revealed){
@@ -298,7 +316,7 @@ var stTimer=null;
 function saveState(){
   clearTimeout(stTimer);
   stTimer=setTimeout(function(){
-    localStorage.setItem("pd2_state",JSON.stringify({preset:currentPreset, raw:$("rawText").value}));
+    localStorage.setItem("pd2_state",JSON.stringify({preset:currentPreset, legal:legalChoice, raw:$("rawText").value}));
     $("savedMsg").textContent="Saved on this device "+new Date().toLocaleTimeString("en-GB")+"."
   },500);
 }
@@ -306,12 +324,12 @@ function onRaw(){ revealed=false; render(); saveState(); }
 function clearAll(){ if(!confirm("Clear this document and start another?"))return; revealed=false; docName=""; $("rawText").value=""; localStorage.removeItem("pd2_state"); $("fileMsg").textContent=""; render(); }
 function arrangePrint(){
   if(!($("rawText").value||"").trim()){alert("Upload or paste a document first.");return;}
-  if(!currentPreset){alert("Pick an arrangement first.");return;}
+  if(!effPreset()){alert(currentPreset==="legal" ? "Choose the particular legal document first." : "Pick an arrangement first.");return;}
   revealed=true; render(); window.print();
 }
 function arrangeWord(){
   if(!($("rawText").value||"").trim()){alert("Upload or paste a document first.");return;}
-  if(!currentPreset){alert("Pick an arrangement first.");return;}
+  if(!effPreset()){alert(currentPreset==="legal" ? "Choose the particular legal document first." : "Pick an arrangement first.");return;}
   revealed=true; render(); downloadWord();
 }
 function downloadWord(){
@@ -481,7 +499,7 @@ function downloadScan(){ if(!scanImg){alert("Choose a document photo first.");re
 
 /* init */
 fillPresetSelect();
-try{ var st=JSON.parse(localStorage.getItem("pd2_state")||"null"); if(st){ if(st.raw)$("rawText").value=st.raw; if(st.preset && allPresets()[st.preset]) currentPreset=st.preset; fillPresetSelect(); } }catch(e){}
+try{ var st=JSON.parse(localStorage.getItem("pd2_state")||"null"); if(st){ if(st.raw)$("rawText").value=st.raw; if(st.legal) legalChoice=st.legal; if(st.preset && allPresets()[st.preset]) currentPreset=st.preset; fillPresetSelect(); if(legalChoice) $("legalSelect").value=legalChoice; updatePresetDesc(); } }catch(e){}
 render();
 </script>
 </body>
