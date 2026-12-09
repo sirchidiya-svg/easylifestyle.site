@@ -6,167 +6,330 @@
 <title>Sirchidiya, Digital Services | easylifestyle.site</title>
 <meta name="description" content="Digital services by Sirchidiya in Abuja: professional CVs, inventory software, community management, social media content and simple business websites. Order on WhatsApp, pay by transfer or payment link.">
 <style>
-:root{--navy:#1b3a5f;--green:#1e7a34;--purple:#5834a0;--orange:#d4521e;--teal:#0f766e;--gold:#f5b423;--ink:#1a1a1a;--muted:#666;--bg:#f7f7f5;--card:#fff}
+:root{
+  --ink:#0a2540; --muted:#425466; --faint:#8898aa;
+  --primary:#635bff; --primary-dark:#4b44d6;
+  --line:#e6ebf1; --soft:#f6f9fc; --card:#ffffff;
+  --wa:#22c064; --wa-dark:#128c4a;
+  --shadow-sm:0 1px 3px rgba(10,37,64,.08);
+  --shadow-md:0 8px 24px rgba(10,37,64,.10);
+  --shadow-lg:0 24px 60px rgba(10,37,64,.16);
+  --radius:16px;
+}
 *{box-sizing:border-box}
-body{font-family:'Century Gothic',CenturyGothic,Arial,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+html{scroll-behavior:smooth}
+body{font-family:'Century Gothic',CenturyGothic,'Segoe UI',Arial,sans-serif;margin:0;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.topbar{background:#111;color:#fff;text-align:center;padding:8px 12px;font-size:13px}
-header.site{background:var(--navy);color:#fff;padding:22px 16px}
-.wrap{max-width:980px;margin:0 auto}
-header.site h1{margin:0;font-size:30px}
-header.site p{margin:6px 0 0;opacity:.92}
-nav.main{background:#fff;border-bottom:1px solid #e5e5e5;position:sticky;top:0;z-index:5}
-nav.main .wrap{display:flex;gap:16px;overflow-x:auto;padding:10px 16px}
-nav.main a{text-decoration:none;font-weight:bold;font-size:14px;white-space:nowrap}
-main{max-width:980px;margin:0 auto;padding:16px}
-.hero{background:#fff;border-radius:16px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.hero h2{margin:0 0 8px;font-size:26px}
-.btn{display:inline-block;border:none;border-radius:10px;padding:12px 16px;font-weight:bold;cursor:pointer;text-decoration:none;margin:6px 6px 0 0;font-size:15px}
-.btn-wa{background:#25D366;color:#111}
-.btn-dark{background:var(--navy);color:#fff}
-.btn-light{background:#eee;color:#111}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
-.card{background:var(--card);border-radius:14px;padding:0 0 16px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.card .banner{color:#fff;padding:18px;min-height:110px}
-.card .banner h3{margin:0 0 6px;font-size:21px}
-.card .banner p{margin:0;opacity:.92;font-size:14px}
-.card .body{padding:14px 16px 0}
-.price{font-weight:bold;font-size:19px;margin:4px 0}
-.card ul{margin:8px 0;padding-left:18px;color:#333}
-.card li{margin:4px 0}
-.small{color:var(--muted);font-size:13px}
-section.block{background:#fff;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-section.block h2{margin-top:0}
-label{display:block;margin:12px 0 4px;font-weight:bold;font-size:14px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font-size:16px;font-family:inherit;background:#fff}
-textarea{min-height:130px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ---------- top gradient ribbon (Stripe-style diagonal) ---------- */
+.ribbon{position:relative;height:8px;background:linear-gradient(90deg,#635bff 0%,#a960ee 22%,#ff5fa2 45%,#ff8a5c 68%,#ffc24b 85%,#4ade80 100%)}
+
+/* ---------- nav ---------- */
+nav.main{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.main .wrap{display:flex;align-items:center;gap:26px;padding-top:14px;padding-bottom:14px}
+.logo{font-size:21px;font-weight:bold;letter-spacing:-.4px;text-decoration:none;margin-right:auto}
+.logo .dot{color:var(--primary)}
+nav.main .links{display:flex;gap:22px;overflow-x:auto}
+nav.main .links a{text-decoration:none;font-size:14.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+nav.main .links a:hover{color:var(--ink)}
+.nav-cta{background:var(--ink);color:#fff!important;padding:9px 18px;border-radius:999px}
+.nav-cta:hover{background:#123a63;color:#fff!important}
+@media(max-width:720px){nav.main .links a:not(.nav-cta){display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fbfcfe 0%,#ffffff 78%)}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(560px 340px at 88% -60px,rgba(169,96,238,.28),rgba(169,96,238,0) 70%),
+  radial-gradient(520px 320px at 70% -80px,rgba(255,95,162,.20),rgba(255,95,162,0) 70%),
+  radial-gradient(600px 380px at 105% 30px,rgba(255,138,92,.22),rgba(255,138,92,0) 70%),
+  radial-gradient(480px 300px at 45% -120px,rgba(99,91,255,.16),rgba(99,91,255,0) 70%);
+  pointer-events:none}
+.hero .wrap{position:relative;padding-top:76px;padding-bottom:84px;max-width:1080px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--muted);box-shadow:var(--shadow-sm)}
+.eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--wa)}
+.hero h1{font-size:54px;line-height:1.06;letter-spacing:-1.6px;margin:26px 0 20px;max-width:720px;font-weight:bold}
+.hero h1 .grad{background:linear-gradient(92deg,#635bff,#a960ee 45%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lede{font-size:19.5px;line-height:1.55;color:var(--muted);max-width:600px;margin:0 0 32px}
+.hero .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;border:none;border-radius:999px;padding:14px 26px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:15.5px;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(99,91,255,.35)}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-wa{background:var(--wa);color:#fff;box-shadow:0 6px 18px rgba(34,192,100,.32)}
+.btn-wa:hover{background:var(--wa-dark)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.btn-ghost:hover{border-color:#c9d4e0}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#123a63}
+.hero .trust{margin-top:30px;font-size:14px;color:var(--faint);display:flex;gap:20px;flex-wrap:wrap}
+.hero .trust span::before{content:"✓ ";color:var(--wa);font-weight:bold}
+@media(max-width:720px){.hero h1{font-size:37px;letter-spacing:-1px}.hero .wrap{padding-top:52px;padding-bottom:60px}.hero p.lede{font-size:17.5px}}
+
+/* ---------- stats strip ---------- */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:26px;padding-bottom:26px}
+.stat{text-align:center}
+.stat .num{font-size:27px;font-weight:bold;letter-spacing:-.6px}
+.stat .lbl{font-size:13px;color:var(--faint);margin-top:3px}
+@media(max-width:720px){.stats .wrap{grid-template-columns:repeat(2,1fr);gap:20px 10px}}
+
+/* ---------- sections ---------- */
+section{padding:74px 0}
+section.soft{background:var(--soft)}
+.sec-head{max-width:640px;margin-bottom:42px}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.kicker{font-size:13px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:var(--primary);margin:0 0 12px}
+.sec-head h2{font-size:36px;letter-spacing:-1px;margin:0 0 12px;line-height:1.15}
+.sec-head p{font-size:17px;color:var(--muted);line-height:1.55;margin:0}
+@media(max-width:720px){section{padding:54px 0}.sec-head h2{font-size:29px}}
+
+/* ---------- service cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px 26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--accent,linear-gradient(90deg,#635bff,#a960ee))}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.card .tag{font-size:12px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+.card h3{margin:0 0 8px;font-size:21.5px;letter-spacing:-.4px;line-height:1.25}
+.card .price{font-size:24px;font-weight:bold;letter-spacing:-.5px;margin:2px 0 14px}
+.card .price small{font-size:13.5px;color:var(--faint);font-weight:600}
+.card ul{margin:0 0 22px;padding:0;list-style:none;color:var(--muted);font-size:15px;line-height:1.45}
+.card li{margin:7px 0;padding-left:24px;position:relative}
+.card li::before{content:"✓";position:absolute;left:0;color:var(--wa);font-weight:bold}
+.card .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.card .btn{padding:11px 20px;font-size:14.5px}
+.btn-mini{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn-mini:hover{border-color:#c9d4e0}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;box-shadow:var(--shadow-sm)}
+.step .n{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#635bff,#a960ee);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:14px}
+.step h3{margin:0 0 6px;font-size:16.5px}
+.step p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+
+/* ---------- invoice panel ---------- */
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-md);padding:34px 32px}
+@media(max-width:720px){.panel{padding:24px 18px}}
+label{display:block;margin:16px 0 6px;font-weight:bold;font-size:13.5px;color:var(--ink)}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid #cfd9e3;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,91,255,.16)}
+textarea{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:640px){.two{grid-template-columns:1fr}}
-#parserResult{background:#eef7ee;border:1px solid #bfe0bf;border-radius:10px;padding:12px;margin-top:12px;display:none;white-space:pre-wrap}
-#invoicePreview{background:#fff;border:2px solid #111;border-radius:6px;padding:20px;margin-top:16px;display:none}
-#invoicePreview h3{margin:0}
-footer{background:#111;color:#ddd;padding:22px 16px;margin-top:24px}
-footer a{color:#fff}
+.small{color:var(--muted);font-size:14px;line-height:1.55}
+#parserResult{background:#eefbf3;border:1px solid #bfe8cf;border-radius:12px;padding:14px 16px;margin-top:14px;display:none;white-space:pre-wrap;font-size:14.5px}
+#invoicePreview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;margin-top:20px;display:none;box-shadow:var(--shadow-sm)}
+#invoicePreview h3{margin:0 0 6px;letter-spacing:-.3px}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.form-actions .btn{padding:12px 20px;font-size:14.5px}
+
+/* ---------- payment / faq ---------- */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:720px){.pay-grid{grid-template-columns:1fr}}
+.pay-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm)}
+.pay-card h3{margin:0 0 8px;font-size:18px}
+.pay-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.note-line{margin-top:22px;color:var(--muted);font-size:15px;line-height:1.6}
+.faq-item{border-bottom:1px solid var(--line);padding:20px 0}
+.faq-item:first-child{padding-top:0}
+.faq-item h3{margin:0 0 6px;font-size:17px}
+.faq-item p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.55}
+.faq-item a{color:var(--primary);font-weight:600;text-decoration:none}
+
+/* ---------- final CTA ---------- */
+.final-cta{position:relative;overflow:hidden;border-radius:24px;background:var(--ink);color:#fff;padding:52px 40px;text-align:center}
+.final-cta::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(420px 220px at 12% 0%,rgba(99,91,255,.5),rgba(99,91,255,0) 70%),
+  radial-gradient(420px 220px at 88% 100%,rgba(255,95,162,.38),rgba(255,95,162,0) 70%)}
+.final-cta h2{position:relative;font-size:32px;letter-spacing:-.8px;margin:0 0 12px}
+.final-cta p{position:relative;color:#b9c6d4;font-size:16.5px;margin:0 0 26px}
+.final-cta .btn{position:relative}
+
+/* ---------- footer ---------- */
+footer{background:#fff;border-top:1px solid var(--line);padding:40px 0 46px;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between}
+footer strong{color:var(--ink)}
+footer a{color:var(--primary);text-decoration:none;font-weight:600}
+footer .fine{width:100%;color:var(--faint);font-size:13px;margin-top:8px}
+
 @media print{
   body{background:#fff}
-  .topbar,header.site,nav.main,.hero,.grid,section.block,footer,.noprint{display:none!important}
-  #invoiceSection{display:block!important;box-shadow:none;padding:0}
-  #invoiceSection h2,#invoiceSection .noprint,#pasteBox,#invoiceForm{display:none!important}
-  #invoicePreview{display:block!important;border:none}
-  main{padding:0}
+  .ribbon,nav.main,.hero,.stats,section.soft,#howSection,#paymentSection,#faqSection,#ctaSection,footer,.noprint{display:none!important}
+  #invoiceSection{display:block!important;padding:0}
+  #invoiceSection .sec-head,#invoiceSection .panel .noprint,#pasteBox,#invoiceForm{display:none!important}
+  .panel{box-shadow:none;border:none;padding:0}
+  #invoicePreview{display:block!important;border:none;box-shadow:none;padding:0}
 }
 </style>
 </head>
 <body>
-<div class="topbar">Order on WhatsApp or here on the site. Pay by bank transfer or a secure payment link. No extra subscription charges.</div>
-
-<header class="site">
-  <div class="wrap">
-    <h1>Sirchidiya</h1>
-    <p>Digital Services, Abuja, Nigeria, at easylifestyle.site</p>
-    <p>Professional CVs, Inventory Software, Community Management, Social Media Content and Business Websites.</p>
-  </div>
-</header>
+<div class="ribbon"></div>
 
 <nav class="main">
   <div class="wrap">
-    <a href="#services">Services</a>
-    <a href="#how">How It Works</a>
-    <a href="#invoice">Create Invoice</a>
-    <a href="#payment">Payment</a>
-    <a href="#faq">FAQ</a>
-    <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">WhatsApp Catalog</a>
+    <a class="logo" href="#">Sirchidiya<span class="dot">.</span></a>
+    <div class="links">
+      <a href="#services">Services</a>
+      <a href="#how">How It Works</a>
+      <a href="#invoice">Create Invoice</a>
+      <a href="#payment">Payment</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">WhatsApp Catalog</a>
+    </div>
   </div>
 </nav>
 
-<main>
-  <div class="hero">
-    <h2>Get the digital work your business or career needs, done properly.</h2>
-    <p>Pick a service below and order on WhatsApp, or if you are the seller, use the invoice section on this page to turn a customer message into a clean invoice in under a minute.</p>
-    <a class="btn btn-wa" href="https://wa.me/2348143300079?text=Hello%20Sirchidiya%2C%20I%20want%20to%20order%20a%20service.%20Please%20send%20me%20the%20details." target="_blank" rel="noopener">Chat on WhatsApp</a>
-    <a class="btn btn-light" href="#services">See Services and Prices</a>
-  </div>
-
-  <div class="grid" id="services"></div>
-
-  <section class="block" id="how">
-    <h2>How It Works</h2>
-    <p><strong>Step 1.</strong> Pick a service and tap Order on WhatsApp, or send a message from the catalog.</p>
-    <p><strong>Step 2.</strong> We agree the exact work, price and delivery time in the chat.</p>
-    <p><strong>Step 3.</strong> You receive an invoice from this page, by WhatsApp text or as a PDF.</p>
-    <p><strong>Step 4.</strong> Pay the deposit by bank transfer or the payment link on the invoice. Work starts once the payment is confirmed.</p>
-    <p><strong>Step 5.</strong> You receive the work, check it, pay the balance if any, and the invoice is marked Paid in Full.</p>
-  </section>
-
-  <section class="block" id="invoiceSection">
-    <h2 id="invoice">Invoice Generator</h2>
-    <p class="small">For Sirchidiya: use this after you agree a job with a customer. Either paste their message in the first box and let the page fill the form for you, or fill the form yourself.</p>
-
-    <div id="pasteBox">
-      <label>Paste the customer message here</label>
-      <textarea id="rawMessage" placeholder="Paste the whole WhatsApp message here, for example:&#10;Hello, my name is Adaeze Musa, my number is 0803 123 4567. I need a CV and cover letter for a bank job. My email is adaeze@example.com. I can pay 7500. I need it by Friday."></textarea>
-      <button class="btn btn-dark" type="button" onclick="parseMessage()">Read Message and Fill the Invoice Form</button>
-      <button class="btn btn-light" type="button" onclick="document.getElementById('rawMessage').value='';document.getElementById('parserResult').style.display='none'">Clear</button>
-      <div id="parserResult"></div>
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="pulse"></span> Digital services, Abuja, Nigeria</span>
+    <h1>Digital work for your business, <span class="grad">done properly.</span></h1>
+    <p class="lede">Professional CVs, inventory software, community management, social media content and business websites. Clear prices, a proper invoice for every job, and delivery you can plan around.</p>
+    <div class="cta-row">
+      <a class="btn btn-wa" href="https://wa.me/2348143300079?text=Hello%20Sirchidiya%2C%20I%20want%20to%20order%20a%20service.%20Please%20send%20me%20the%20details." target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn btn-ghost" href="#services">See services and prices</a>
     </div>
+    <div class="trust"><span>Invoice before payment</span><span>Deposit first, balance on delivery</span><span>Pay by transfer or payment link</span></div>
+  </div>
+</header>
 
-    <form id="invoiceForm" onsubmit="return false">
-      <div class="two">
-        <div><label>Customer name</label><input id="cname" placeholder="Customer full name"></div>
-        <div><label>Customer WhatsApp number</label><input id="cphone" placeholder="0803 123 4567 or 2348031234567"></div>
-      </div>
-      <div class="two">
-        <div><label>Customer email, if given</label><input id="cemail" placeholder="customer@example.com"></div>
-        <div><label>Customer business or company, if given</label><input id="cbiz" placeholder="Business name, if any"></div>
-      </div>
-      <label>Service</label>
-      <select id="serviceSelect"></select>
-      <label>Description of the exact work</label>
-      <textarea id="desc" style="min-height:70px" placeholder="For example: CV and cover letter for a bank teller role, delivery by Friday"></textarea>
-      <div class="two">
-        <div><label>Total amount (NGN)</label><input id="amount" type="number" min="0" placeholder="50000"></div>
-        <div><label>Deposit paid or to pay first (NGN)</label><input id="deposit" type="number" min="0" value="0"></div>
-      </div>
-      <div class="two">
-        <div><label>Delivery date or deadline, if agreed</label><input id="due" placeholder="For example: Friday 5 December"></div>
-        <div><label>Payment link, optional, paste a Paystack or Flutterwave link</label><input id="paylink" placeholder="https://paystack.com/pay/..."></div>
-      </div>
-      <label>Extra note</label>
-      <input id="note" placeholder="Anything else the customer should see on the invoice">
-      <div class="noprint">
-        <button class="btn btn-dark" type="button" onclick="generateInvoice()">Generate Invoice</button>
-        <button class="btn btn-light" type="button" onclick="copyInvoice()">Copy Invoice Text</button>
-        <button class="btn btn-light" type="button" onclick="window.print()">Print / Save as PDF</button>
-        <button class="btn btn-wa" type="button" onclick="sendInvoiceWhatsApp()">Send Invoice to Customer on WhatsApp</button>
-      </div>
-    </form>
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><div class="num">5</div><div class="lbl">Services, one place</div></div>
+    <div class="stat"><div class="num">₦7,500</div><div class="lbl">Starting price, CV packs</div></div>
+    <div class="stat"><div class="num">24 to 48 hrs</div><div class="lbl">CV delivery time</div></div>
+    <div class="stat"><div class="num">100%</div><div class="lbl">Invoice for every order</div></div>
+  </div>
+</div>
 
-    <div id="invoicePreview"></div>
+<main>
+  <section id="servicesSection">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Services</p>
+        <h2>Everything your business or career needs to move</h2>
+        <p>Pick a service, order on WhatsApp in one tap, and get a written invoice before you pay anything.</p>
+      </div>
+      <div class="grid" id="services"></div>
+    </div>
   </section>
 
-  <section class="block" id="payment">
-    <h2>Payment</h2>
-    <p>WhatsApp does not collect payment in Nigeria, so payment is made outside WhatsApp in one of two free ways:</p>
-    <p><strong>1. Bank transfer.</strong> No fee at all. The account details are sent in the WhatsApp chat with the invoice.</p>
-    <p><strong>2. Payment link.</strong> A Paystack or Flutterwave link sent in the chat. There is no account subscription and no monthly fee, the provider only takes a small fee from each payment received.</p>
-    <p>Work starts after the deposit is confirmed by the seller in his own bank app or payment dashboard, not from a screenshot alone. That protects both sides.</p>
+  <section class="soft" id="howSection">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">How it works</p>
+        <h2>From first message to finished work, in five steps</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Pick a service</h3><p>Tap Order on WhatsApp on any service, or send a message from the catalog.</p></div>
+        <div class="step"><div class="n">2</div><h3>Agree the job</h3><p>We agree the exact work, price and delivery time together in the chat.</p></div>
+        <div class="step"><div class="n">3</div><h3>Get your invoice</h3><p>You receive a clean invoice from this page, by WhatsApp text or as a PDF.</p></div>
+        <div class="step"><div class="n">4</div><h3>Pay the deposit</h3><p>Pay by bank transfer or the payment link on the invoice. Work starts once it is confirmed.</p></div>
+        <div class="step"><div class="n">5</div><h3>Receive the work</h3><p>Check the delivery, pay the balance if any, and the invoice is marked Paid in Full.</p></div>
+      </div>
+    </div>
   </section>
 
-  <section class="block" id="faq">
-    <h2>FAQ</h2>
-    <p><strong>How do I order?</strong><br>Tap any Order on WhatsApp button, or open the <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">WhatsApp Catalog</a> and pick a service.</p>
-    <p><strong>Do I pay in full at once?</strong><br>Normally a deposit first, then the balance on delivery. The exact split is written on your invoice.</p>
-    <p><strong>Where are you based?</strong><br>Abuja, Nigeria, working with customers anywhere online.</p>
-    <p><strong>Can I get an invoice before I pay?</strong><br>Yes. Every order gets an invoice from this page, sent on WhatsApp as text or PDF.</p>
+  <section id="invoiceSection">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">For Sirchidiya</p>
+        <h2 id="invoice">Invoice Generator</h2>
+        <p>Use this after you agree a job with a customer. Paste their message in the first box and the page fills the form for you, or fill the form yourself.</p>
+      </div>
+      <div class="panel">
+        <div id="pasteBox">
+          <label>Paste the customer message here</label>
+          <textarea id="rawMessage" placeholder="Paste the whole WhatsApp message here, for example:&#10;Hello, my name is Adaeze Musa, my number is 0803 123 4567. I need a CV and cover letter for a bank job. My email is adaeze@example.com. I can pay 7500. I need it by Friday."></textarea>
+          <div class="form-actions noprint">
+            <button class="btn btn-primary" type="button" onclick="parseMessage()">Read Message and Fill the Form</button>
+            <button class="btn btn-ghost" type="button" onclick="document.getElementById('rawMessage').value='';document.getElementById('parserResult').style.display='none'">Clear</button>
+          </div>
+          <div id="parserResult"></div>
+        </div>
+
+        <form id="invoiceForm" onsubmit="return false">
+          <div class="two">
+            <div><label>Customer name</label><input id="cname" placeholder="Customer full name"></div>
+            <div><label>Customer WhatsApp number</label><input id="cphone" placeholder="0803 123 4567 or 2348031234567"></div>
+          </div>
+          <div class="two">
+            <div><label>Customer email, if given</label><input id="cemail" placeholder="customer@example.com"></div>
+            <div><label>Customer business or company, if given</label><input id="cbiz" placeholder="Business name, if any"></div>
+          </div>
+          <label>Service</label>
+          <select id="serviceSelect"></select>
+          <label>Description of the exact work</label>
+          <textarea id="desc" style="min-height:70px" placeholder="For example: CV and cover letter for a bank teller role, delivery by Friday"></textarea>
+          <div class="two">
+            <div><label>Total amount (NGN)</label><input id="amount" type="number" min="0" placeholder="50000"></div>
+            <div><label>Deposit paid or to pay first (NGN)</label><input id="deposit" type="number" min="0" value="0"></div>
+          </div>
+          <div class="two">
+            <div><label>Delivery date or deadline, if agreed</label><input id="due" placeholder="For example: Friday 5 December"></div>
+            <div><label>Payment link, optional, paste a Paystack or Flutterwave link</label><input id="paylink" placeholder="https://paystack.com/pay/..."></div>
+          </div>
+          <label>Extra note</label>
+          <input id="note" placeholder="Anything else the customer should see on the invoice">
+          <div class="form-actions noprint">
+            <button class="btn btn-primary" type="button" onclick="generateInvoice()">Generate Invoice</button>
+            <button class="btn btn-ghost" type="button" onclick="copyInvoice()">Copy Invoice Text</button>
+            <button class="btn btn-ghost" type="button" onclick="window.print()">Print / Save as PDF</button>
+            <button class="btn btn-wa" type="button" onclick="sendInvoiceWhatsApp()">Send to Customer on WhatsApp</button>
+          </div>
+        </form>
+
+        <div id="invoicePreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" id="paymentSection">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">Payment</p>
+        <h2 id="payment">Simple, safe ways to pay</h2>
+        <p>WhatsApp does not collect payment in Nigeria, so payment is made outside WhatsApp in one of two free ways.</p>
+      </div>
+      <div class="pay-grid">
+        <div class="pay-card"><h3>1. Bank transfer</h3><p>No fee at all. The account details are sent in the WhatsApp chat together with your invoice.</p></div>
+        <div class="pay-card"><h3>2. Payment link</h3><p>A Paystack or Flutterwave link sent in the chat. No account subscription and no monthly fee, the provider only takes a small fee from each payment received.</p></div>
+      </div>
+      <p class="note-line">Work starts after the deposit is confirmed by the seller in his own bank app or payment dashboard, not from a screenshot alone. That protects both sides.</p>
+    </div>
+  </section>
+
+  <section id="faqSection">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">FAQ</p>
+        <h2 id="faq">Questions, answered</h2>
+      </div>
+      <div class="faq-item"><h3>How do I order?</h3><p>Tap any Order on WhatsApp button, or open the <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">WhatsApp Catalog</a> and pick a service.</p></div>
+      <div class="faq-item"><h3>Do I pay in full at once?</h3><p>Normally a deposit first, then the balance on delivery. The exact split is written on your invoice.</p></div>
+      <div class="faq-item"><h3>Where are you based?</h3><p>Abuja, Nigeria, working with customers anywhere online.</p></div>
+      <div class="faq-item"><h3>Can I get an invoice before I pay?</h3><p>Yes. Every order gets an invoice from this page, sent on WhatsApp as text or PDF.</p></div>
+    </div>
+  </section>
+
+  <section id="ctaSection" style="padding-top:0">
+    <div class="wrap">
+      <div class="final-cta">
+        <h2>Ready when you are.</h2>
+        <p>Tell us what you need on WhatsApp and get a price and an invoice today.</p>
+        <a class="btn btn-wa" href="https://wa.me/2348143300079?text=Hello%20Sirchidiya%2C%20I%20want%20to%20order%20a%20service.%20Please%20send%20me%20the%20details." target="_blank" rel="noopener">Start on WhatsApp</a>
+      </div>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><strong>Sirchidiya, Digital Services</strong>, easylifestyle.site</p>
-    <p>WhatsApp: <a href="https://wa.me/2348143300079" target="_blank" rel="noopener">+234 814 330 0079</a> | Catalog: <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">wa.me/c/2348143300079</a></p>
-    <p>Email: chidiebubeokike@gmail.com | X: @sirchidiya | Telegram: @lockinwithemmy</p>
-    <p class="small" style="color:#999">Prices on this page are the current starting prices. The final price for software and websites is confirmed in the chat and written on the invoice before any payment.</p>
+    <div><strong>Sirchidiya, Digital Services</strong><br>easylifestyle.site, Abuja, Nigeria</div>
+    <div>WhatsApp: <a href="https://wa.me/2348143300079" target="_blank" rel="noopener">+234 814 330 0079</a><br>Catalog: <a href="https://wa.me/c/2348143300079" target="_blank" rel="noopener">wa.me/c/2348143300079</a></div>
+    <div>Email: chidiebubeokike@gmail.com<br>X: @sirchidiya | Telegram: @lockinwithemmy</div>
+    <p class="fine">Prices on this page are the current starting prices. The final price for software and websites is confirmed in the chat and written on the invoice before any payment.</p>
   </div>
 </footer>
 
@@ -174,11 +337,11 @@ footer a{color:#fff}
 var MY_WA = "2348143300079";
 var SELLER = "Sirchidiya, Digital Services, Abuja";
 var SERVICES = [
-  {id:"cv", name:"Professional CV and Cover Letter", priceLabel:"From N7,500", min:7500, color:"#1b3a5f", tag:"For job seekers", points:["Clean, professional CV, tailored to the job","Matching cover letter","ATS friendly format","Delivery in 24 to 48 hours"]},
-  {id:"inventory", name:"Inventory Software System", priceLabel:"N50,000 to N150,000", min:50000, color:"#1e7a34", tag:"For businesses and offices", points:["Track stock, files, equipment and staff records","Search any item fast","See what is available or assigned","Print reports and records","Excel or Sheets light version also available"]},
-  {id:"community", name:"Online Community Management and Moderation", priceLabel:"N75,000 per week", min:75000, color:"#5834a0", tag:"Telegram and Discord", points:["Moderation and spam control","Welcome messages for new members","Updates, announcements and engagement posts","Weekly activity report"]},
-  {id:"content", name:"Social Media Content Pack", priceLabel:"N150,000 per month", min:150000, color:"#d4521e", tag:"Monthly content", points:["Captions and post ideas for one full month","Content plan for WhatsApp, Instagram, Facebook or X","Written for your business and your customers"]},
-  {id:"website", name:"Simple Business Website", priceLabel:"From N40,000", min:40000, color:"#0f766e", tag:"For your business", points:["Home, about, services and contact pages","WhatsApp button so customers reach you fast","Works well on phones","Like this very page"]},
+  {id:"cv", name:"Professional CV and Cover Letter", priceLabel:"₦7,500", priceNote:"starting price", min:7500, accent:"linear-gradient(90deg,#635bff,#a960ee)", tag:"For job seekers", points:["Clean, professional CV, tailored to the job","Matching cover letter","ATS friendly format","Delivery in 24 to 48 hours"]},
+  {id:"inventory", name:"Inventory Software System", priceLabel:"₦50,000 to ₦150,000", priceNote:"per system", min:50000, accent:"linear-gradient(90deg,#0e9f5a,#4ade80)", tag:"For businesses and offices", points:["Track stock, files, equipment and staff records","Search any item fast","See what is available or assigned","Print reports and records","Excel or Sheets light version also available"]},
+  {id:"community", name:"Online Community Management and Moderation", priceLabel:"₦75,000", priceNote:"per week", min:75000, accent:"linear-gradient(90deg,#7c3aed,#c084fc)", tag:"Telegram and Discord", points:["Moderation and spam control","Welcome messages for new members","Updates, announcements and engagement posts","Weekly activity report"]},
+  {id:"content", name:"Social Media Content Pack", priceLabel:"₦150,000", priceNote:"per month", min:150000, accent:"linear-gradient(90deg,#f43f5e,#ff8a5c)", tag:"Monthly content", points:["Captions and post ideas for one full month","Content plan for WhatsApp, Instagram, Facebook or X","Written for your business and your customers"]},
+  {id:"website", name:"Simple Business Website", priceLabel:"₦40,000", priceNote:"starting price", min:40000, accent:"linear-gradient(90deg,#0ea5a4,#38bdf8)", tag:"For your business", points:["Home, about, services and contact pages","WhatsApp button so customers reach you fast","Works well on phones","Like this very page"]}
 ];
 
 /* Service cards */
@@ -186,13 +349,14 @@ var grid = document.getElementById("services");
 var sel = document.getElementById("serviceSelect");
 SERVICES.forEach(function(s, i){
   var card = document.createElement("div"); card.className = "card";
-  card.innerHTML = '<div class="banner" style="background:'+s.color+'"><p style="font-weight:bold;letter-spacing:1px">'+s.tag.toUpperCase()+'</p><h3>'+s.name+'</h3></div>'
-    + '<div class="body"><div class="price">'+s.priceLabel+'</div><ul>'
+  card.style.setProperty("--accent", s.accent);
+  card.innerHTML = '<p class="tag">'+s.tag+'</p><h3>'+s.name+'</h3>'
+    + '<div class="price">'+s.priceLabel+' <small>'+s.priceNote+'</small></div><ul>'
     + s.points.map(function(p){return "<li>"+p+"</li>"}).join("")
-    + '</ul><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+MY_WA+'?text='+encodeURIComponent("Hello Sirchidiya, I want this service: "+s.name+" ("+s.priceLabel+"). Please send me the details.")+'">Order on WhatsApp</a>'
-    + '<button class="btn btn-light" type="button" onclick="useService('+i+')">Use in Invoice</button></div>';
+    + '</ul><div class="actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+MY_WA+'?text='+encodeURIComponent("Hello Sirchidiya, I want this service: "+s.name+" ("+s.priceLabel+" "+s.priceNote+"). Please send me the details.")+'">Order on WhatsApp</a>'
+    + '<button class="btn btn-mini" type="button" onclick="useService('+i+')">Use in Invoice</button></div>';
   grid.appendChild(card);
-  var opt = document.createElement("option"); opt.value = i; opt.textContent = s.name + " , " + s.priceLabel; sel.appendChild(opt);
+  var opt = document.createElement("option"); opt.value = i; opt.textContent = s.name + " , " + s.priceLabel + " " + s.priceNote; sel.appendChild(opt);
 });
 function useService(i){
   sel.value = i;
@@ -270,14 +434,13 @@ function parseMessage(){
   if(si>-1){ sel.value = si; found.push("Service: "+SERVICES[si].name); } else missing.push("service");
 
   var amt = findAmount(text);
-  if(amt){ document.getElementById("amount").value = amt; found.push("Amount: N"+Number(amt).toLocaleString()); }
-  else if(si>-1){ document.getElementById("amount").value = SERVICES[si].min; found.push("Amount set to starting price: N"+SERVICES[si].min.toLocaleString()); }
+  if(amt){ document.getElementById("amount").value = amt; found.push("Amount: ₦"+Number(amt).toLocaleString()); }
+  else if(si>-1){ document.getElementById("amount").value = SERVICES[si].min; found.push("Amount set to starting price: ₦"+SERVICES[si].min.toLocaleString()); }
   else missing.push("amount");
 
   var dueM = text.match(/(?:by|before|deadline[:]?|need it by|deliver by)\s+([A-Za-z]+(?:\s+\d{1,2})?(?:\s+(?:january|february|march|april|may|june|july|august|september|october|november|december))?)/i);
   if(dueM){ document.getElementById("due").value = dueM[1].trim(); found.push("Deadline: "+dueM[1].trim()); }
 
-  /* Whatever is left becomes the work description, trimmed of greetings */
   var desc = text.replace(/\s+/g," ").trim();
   if(desc.length>400) desc = desc.slice(0,400);
   document.getElementById("desc").value = desc;
@@ -291,7 +454,7 @@ function parseMessage(){
 
 /* ---------- Invoice ---------- */
 var lastInvoiceText = "";
-function money(n){ return "N" + Number(n||0).toLocaleString(); }
+function money(n){ return "₦" + Number(n||0).toLocaleString(); }
 function buildInvoice(){
   var s = SERVICES[Number(sel.value)];
   var name = document.getElementById("cname").value.trim() || "Customer";
