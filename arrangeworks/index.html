@@ -188,6 +188,7 @@ function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
    blocks are placed. The words come from the uploaded document. */
 var BUILTIN = {
  "court":  {name:"Court Process", desc:"From Sample 001, the law firm motion. Centred court header, underlined titles, numbered paragraphs, counsel sign-off block.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true},
+ "appeal": {name:"Appeal Process", desc:"From Samples 002 and 003, the appeal documents. Court of Appeal and Supreme Court headers, appeal and suit numbers, grounds of appeal with particulars of error, reliefs and persons affected.", font:"Times New Roman", size:15, spacing:1.6, align:"justify", head:"caps-center", margin:64, court:true, appeal:true},
  "letter": {name:"Official Letter", desc:"Business and office letters. Clean letterhead spacing, justified body, proper sign-off.", font:"Century Gothic", size:14.5, spacing:1.5, align:"justify", head:"caps-center", margin:64},
  "report": {name:"Formal Report", desc:"Reports and written addresses. Strong section headings, generous spacing for reading.", font:"Times New Roman", size:15, spacing:1.8, align:"justify", head:"caps-left", margin:72},
  "memo":   {name:"Office Memo / Minutes", desc:"Internal memos and meeting minutes. Left aligned, quick to scan, headings on the left.", font:"Calibri", size:14, spacing:1.45, align:"left", head:"title-left", margin:56},
@@ -248,6 +249,9 @@ function classify(block, idx, preset){
   var s=block.trim();
   if(preset.court && idx<4 && (/^IN THE/i.test(s) || /^BETWEEN/i.test(s) || /^AND$/i.test(s) || /HOLDEN AT/i.test(s)))
     return "ctr hd";
+  if((preset.court||preset.appeal) && idx<10 && /^(APPEAL NO|SUIT NO|SC[:.])/i.test(s)) return "ctr hd";
+  if(/^BROUGHT PURSUANT/i.test(s)) return "ctr";
+  if(/^(GROUND\s+\d+|PARTICULARS OF)/i.test(s)) return "sub";
   if(/^(DATED|FOR SERVICE ON|SWORN TO|BEFORE ME|LIST OF)/i.test(s)) return "sub";
   if(/^[\.\-_]{5,}$/.test(s)) return "sig";
   if(/^\d+(\.\d+)*[\.\)]?\s+/.test(s) && s.length>40) return (preset.align==="justify" ? "num jus" : "num lft");
