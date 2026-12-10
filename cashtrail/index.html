@@ -85,6 +85,14 @@
   @media(max-width:560px){.qrow{grid-template-columns:1fr 1fr}}
   .qrow .rm{background:var(--red-soft);color:var(--red);border:none;border-radius:10px;padding:12px 14px;font-family:inherit;font-weight:800;cursor:pointer}
   .qtotal{font-size:19px;font-weight:800;text-align:right;margin-top:12px}
+  .pitem{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .pitem:last-child{border-bottom:none}
+  .pitem .pi{flex:1;min-width:0}
+  .pitem .pi b{display:block;font-size:15px}
+  .pitem .pi span{font-size:12.5px;color:var(--muted)}
+  .pitem .pt{font-weight:800;white-space:nowrap}
+  .ebtn{background:var(--green-soft);color:var(--green-dark);border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+  .rbtn{background:var(--red-soft);color:var(--red);border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
   #toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(0,150,70,.93);color:#fff;font-weight:800;font-size:15.5px;padding:13px 30px;border-radius:999px;z-index:90;box-shadow:0 10px 28px rgba(0,0,0,.28)}
   #printArea{display:none}
   @media print{
@@ -153,8 +161,16 @@
       <div><label>Valid until (optional)</label><input id="qValid" type="date"></div>
     </div>
     <label>Items</label>
-    <div id="qItems"></div>
+    <div class="qrow" style="grid-template-columns:2fr .7fr 1fr">
+      <input id="qiName" placeholder="Item or service">
+      <input id="qiQty" type="number" min="0" step="any" placeholder="Qty">
+      <input id="qiPrice" type="number" min="0" step="any" placeholder="Unit price ₦">
+    </div>
     <button class="btn btn-ghost" onclick="addItem()">+ Add item</button>
+    <div id="qPreviewWrap" style="display:none">
+      <label>Preview items</label>
+      <div id="qPreviewList"></div>
+    </div>
     <div class="qtotal">Total: <span id="qTotal">₦0</span></div>
     <label>Note on the quotation (optional)</label>
     <input id="qNote" placeholder="e.g. Prices include delivery within town">
@@ -547,44 +563,53 @@ function switchMode(m){
 }
 function loadQuotes(){ try{ return JSON.parse(localStorage.getItem("ct_quotes")||"[]"); }catch(e){ return []; } }
 function saveQuotes(q){ localStorage.setItem("ct_quotes",JSON.stringify(q)); }
-function addItemRow(name,qty,price){
-  var wrap=document.createElement("div"); wrap.className="qrow";
-  wrap.innerHTML='<input placeholder="Item or service" value="'+esc(name||"")+'" oninput="calcQuote()">'
-    +'<input type="number" min="0" step="any" placeholder="Qty" value="'+(qty||"")+'" oninput="calcQuote()">'
-    +'<input type="number" min="0" step="any" placeholder="Unit price ₦" value="'+(price||"")+'" oninput="calcQuote()">'
-    +'<button type="button" class="rm" onclick="this.parentElement.remove();calcQuote()">Remove</button>';
-  $("qItems").appendChild(wrap);
-  return wrap;
-}
-function showToast(){
-  var t=$("toast"); t.style.display="block";
+var currentItems = [];
+var editingIndex = -1;
+function showToast(msg){
+  var t=$("toast"); t.textContent=msg||"Item added"; t.style.display="block";
   clearTimeout(showToast._t);
   showToast._t=setTimeout(function(){ t.style.display="none"; }, 2200);
 }
+function clearWorkingItem(){
+  $("qiName").value=""; $("qiQty").value=""; $("qiPrice").value="";
+  editingIndex=-1;
+}
 function addItem(){
-  var rows=$("qItems").querySelectorAll(".qrow");
-  var last=rows[rows.length-1]; if(!last) return;
-  var inp=last.querySelectorAll("input");
-  var nm=inp[0].value.trim(), q=inp[1].value, pr=inp[2].value;
+  var nm=$("qiName").value.trim(), q=parseFloat($("qiQty").value)||0, pr=parseFloat($("qiPrice").value)||0;
   if(!nm){ alert("Type the item first, then tap + Add item."); return; }
-  var committed=addItemRow(nm, q, pr);
-  $("qItems").insertBefore(committed, last);
-  inp[0].value=""; inp[1].value=""; inp[2].value="";
+  if(q<=0 || pr<=0){ alert("Enter the quantity and the unit price."); return; }
+  var item={name:nm, qty:q, price:pr, total:q*pr};
+  if(editingIndex>=0){ currentItems[editingIndex]=item; showToast("Item updated"); }
+  else{ currentItems.push(item); showToast("Item added"); }
+  clearWorkingItem();
+  renderPreviewItems();
   calcQuote();
-  showToast();
-  inp[0].focus();
+  $("qiName").focus();
 }
-function quoteItems(){
-  var rows=$("qItems").querySelectorAll(".qrow"), out=[];
-  rows.forEach(function(r){
-    var inp=r.querySelectorAll("input");
-    var nm=inp[0].value.trim(), q=parseFloat(inp[1].value)||0, pr=parseFloat(inp[2].value)||0;
-    if(nm) out.push({name:nm, qty:q, price:pr, total:q*pr});
-  });
-  return out;
+function editPreviewItem(i){
+  var it=currentItems[i]; if(!it) return;
+  $("qiName").value=it.name; $("qiQty").value=it.qty; $("qiPrice").value=it.price;
+  editingIndex=i;
+  $("qiName").focus();
+  window.scrollTo({top:$("qiName").getBoundingClientRect().top+window.scrollY-120, behavior:"smooth"});
 }
+function removePreviewItem(i){
+  currentItems.splice(i,1);
+  if(editingIndex===i) clearWorkingItem();
+  renderPreviewItems();
+  calcQuote();
+}
+function renderPreviewItems(){
+  $("qPreviewWrap").style.display = currentItems.length ? "" : "none";
+  $("qPreviewList").innerHTML = currentItems.map(function(it,i){
+    return '<div class="pitem"><div class="pi"><b>'+esc(it.name)+'</b><span>'+it.qty+' x '+money(it.price)+'</span></div><div class="pt">'+money(it.total)+'</div>'
+      +'<button type="button" class="ebtn" onclick="editPreviewItem('+i+')">Edit</button>'
+      +'<button type="button" class="rbtn" onclick="removePreviewItem('+i+')">Remove</button></div>';
+  }).join("");
+}
+function quoteItems(){ return currentItems; }
 function calcQuote(){
-  var t=quoteItems().reduce(function(a,i){return a+i.total;},0);
+  var t=currentItems.reduce(function(a,i){ return a+i.total; },0);
   $("qTotal").textContent=money(t);
   return t;
 }
@@ -598,7 +623,7 @@ function saveQuote(){
   var qs=loadQuotes();
   qs.push({id:"q"+Date.now(), name:name, date:$("qDate").value||new Date().toISOString().slice(0,10), valid:$("qValid").value, items:items, total:calcQuote(), note:$("qNote").value.trim(), status:"Draft", acct:acct});
   saveQuotes(qs);
-  $("qName").value=""; $("qNote").value=""; $("qValid").value=""; $("qItems").innerHTML=""; addItemRow(); calcQuote();
+  $("qName").value=""; $("qNote").value=""; $("qValid").value=""; currentItems=[]; clearWorkingItem(); renderPreviewItems(); calcQuote();
   $("qSaved").textContent="Quotation saved for "+name+".";
   renderQuotes();
 }
@@ -651,7 +676,7 @@ function printQuote(){
 $("fDate").value=new Date().toISOString().slice(0,10);
 $("qDate").value=new Date().toISOString().slice(0,10);
 try{ var st=JSON.parse(localStorage.getItem("ct_settings")||"{}"); if(st.bank) $("qBank").value=st.bank; if(st.num) $("qAcctNum").value=st.num; if(st.name) $("qAcctName").value=st.name; }catch(e){}
-addItemRow();
+renderPreviewItems();
 render(); renderQuotes();
 </script>
 </body>
