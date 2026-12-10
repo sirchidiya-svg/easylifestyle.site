@@ -756,13 +756,14 @@ function viewQuote(id){
   var q=loadQuotes().filter(function(x){ return x.id===id; })[0]; if(!q) return;
   var rows=q.items.map(function(i,ix){ return "<tr><td>"+(ix+1)+"</td><td>"+esc(i.name)+"</td><td class='num'>"+i.qty+"</td><td class='num'>"+money(i.price)+"</td><td class='num'>"+money(i.total)+"</td></tr>"; }).join("");
   var hasLh=!!getSettings().lh;
-  $("quoteOutput").innerHTML=lhWrap((hasLh? '<p class="lh-date">'+fmtDateLong(q.date)+'</p>' : '')+'<h3 class="'+(hasLh?'doc-title':'')+'">QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
+  $("quoteOutput").innerHTML=lhWrap((hasLh? '<p class="lh-date">'+fmtDateLong(q.date)+'</p>' : '')+'<h3 class="'+(hasLh?'doc-title':'')+'">QUOTATION</h3>'
     +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b>'+(q.addr? '<br>'+esc(q.addr).split(',').map(function(x){return x.trim();}).filter(Boolean).join(',<br>'):'')+(hasLh? '' : '<br>Date: '+esc(q.date))+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
     +'<table class="rep" style="margin-top:12px"><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>'+rows
     +'<tr class="tot"><td colspan="4">Total</td><td class="num">'+money(q.total)+'</td></tr></table>'
     +(q.note? '<p style="margin-top:12px;font-size:13.5px">'+esc(q.note)+'</p>':'')
     +(q.acct && (q.acct.bank||q.acct.num) ? '<p style="margin-top:14px;font-size:14px;line-height:1.7"><b>Payment details</b><br>Bank: '+esc(q.acct.bank||"")+'<br>Account number: '+esc(q.acct.num||"")+'<br>Account name: '+esc(q.acct.name||"")+'</p>' : '')
-    +'<p style="margin-top:16px;font-size:13px;color:var(--muted)">Thank you for your business.</p>');
+    +'<p style="margin-top:16px;font-size:13px;color:var(--muted)">Thank you for your patronage.</p>'
+    +'<p style="margin-top:4px;font-size:12px;color:var(--muted);font-style:italic">Prepared with \u00a9CashTrail</p>');
   document.querySelector("main").style.display="none";
   document.querySelector("footer").style.display="none";
   $("quoteView").style.display="block";
