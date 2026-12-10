@@ -93,6 +93,12 @@
   .pitem .pt{font-weight:800;white-space:nowrap}
   .ebtn{background:var(--green-soft);color:var(--green-dark);border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
   .rbtn{background:var(--red-soft);color:var(--red);border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+  .lh-page{position:relative;width:100%;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#fff}
+  .lh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+  .lh-content{position:absolute;top:21%;left:8%;right:8%;bottom:11%;overflow:hidden;color:#101828}
+  .lh-content h3{font-size:19px;font-weight:800;margin-bottom:2px}
+  .lh-content .sub{color:#667085;font-size:12px;margin-bottom:10px}
+  .lh-content table.rep{font-size:12.5px}
   #qSheet{display:none;position:fixed;inset:0;z-index:95;background:rgba(10,15,12,.45)}
   #qSheet .panel{position:absolute;bottom:0;left:0;right:0;background:#fff;color:var(--ink);border-radius:20px 20px 0 0;padding:18px;max-height:86vh;overflow:auto;box-shadow:0 -18px 40px rgba(0,0,0,.3)}
   #toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(0,150,70,.93);color:#fff;font-weight:800;font-size:15.5px;padding:13px 30px;border-radius:999px;z-index:90;box-shadow:0 10px 28px rgba(0,0,0,.28)}
@@ -100,7 +106,9 @@
   @media print{
     @page{size:A4;margin:0}
     body{background:#fff} .topbar,main,footer,#quoteView,#reportView,#qSheet,#toast,#receiptModal{display:none!important}
-    #printArea{display:block!important;color:#000;padding:30px 24px}
+    #printArea{display:block!important;color:#000;padding:0}
+    #printArea .sheet{margin:26px 22px}
+    #printArea .lh-page{height:99vh;border:none;border-radius:0;margin:0}
     #printArea h2{margin-bottom:4px} #printArea p{margin-bottom:10px;font-size:13px}
   }
 </style>
@@ -516,11 +524,11 @@ function genStatement(){
     if(t.type==="in"){ bal+=t.amount; ti+=t.amount; } else { bal-=t.amount; to2+=t.amount; }
     return "<tr><td>"+esc(t.date)+"</td><td>"+esc(t.name)+(t.note?"<br><span style='color:var(--muted)'>"+esc(t.note)+"</span>":"")+"</td><td class='num'>"+(t.type==="out"? money(t.amount):"")+"</td><td class='num'>"+(t.type==="in"? money(t.amount):"")+"</td><td class='num'>"+money(bal)+"</td></tr>";
   }).join("");
-  $("reportOutput").innerHTML='<div class="sheet">'+lhImgTag()+'<h3>Account Statement</h3><div class="sub">CashTrail &middot; '+f+' to '+to+' &middot; Generated '+new Date().toLocaleDateString("en-GB")+'</div>'
+  $("reportOutput").innerHTML=lhWrap('<h3>Account Statement</h3><div class="sub">CashTrail &middot; '+f+' to '+to+' &middot; Generated '+new Date().toLocaleDateString("en-GB")+'</div>'
     +'<p style="font-size:14px;margin-bottom:10px">Opening balance: <b>'+money(opening)+'</b></p>'
     +'<table class="rep"><tr><th>Date</th><th>Details</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>'+body
     +'<tr class="tot"><td colspan="2">Totals for the period</td><td class="num">'+money(to2)+'</td><td class="num">'+money(ti)+'</td><td class="num">'+money(bal)+'</td></tr></table>'
-    +'<p style="margin-top:12px;font-weight:800">Closing balance: '+money(bal)+'</p></div>';
+    +'<p style="margin-top:12px;font-weight:800">Closing balance: '+money(bal)+'</p>');
 }
 function printReport(){
   var out=$("reportOutput").innerHTML;
@@ -563,9 +571,11 @@ function importJSON(ev){
 /* ---------------- Quotations (preview feature) ---------------- */
 function getSettings(){ try{ return JSON.parse(localStorage.getItem("ct_settings")||"{}"); }catch(e){ return {}; } }
 function saveSettings(st){ localStorage.setItem("ct_settings",JSON.stringify(st)); }
-function lhImgTag(){
+function lhWrap(inner){
   var st=getSettings();
-  return st.lh ? '<img src="'+st.lh+'" alt="Letterhead" style="width:100%;display:block;border-radius:10px;margin-bottom:14px">' : "";
+  if(!st.lh) return '<div class="sheet">'+inner+'</div>';
+  var ratio=(st.lhW && st.lhH) ? (st.lhW+"/"+st.lhH) : "1/1.294";
+  return '<div class="lh-page" style="aspect-ratio:'+ratio+'"><img class="lh-bg" src="'+st.lh+'" alt="Letterhead"><div class="lh-content">'+inner+'</div></div>';
 }
 function renderLhPreview(){
   var st=getSettings(), box=$("lhPreview");
@@ -581,7 +591,7 @@ function onLetterhead(ev){
       var max=1000, sc=Math.min(1, max/Math.max(img.width,img.height));
       var cv=document.createElement("canvas"); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
       cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-      var st=getSettings(); st.lh=cv.toDataURL("image/jpeg",0.88); saveSettings(st);
+      var st=getSettings(); st.lh=cv.toDataURL("image/jpeg",0.88); st.lhW=img.width; st.lhH=img.height; saveSettings(st);
       renderLhPreview();
       showToast("Letterhead saved");
     };
@@ -590,7 +600,7 @@ function onLetterhead(ev){
   rd.readAsDataURL(f);
 }
 function removeLetterhead(){
-  var st=getSettings(); delete st.lh; saveSettings(st);
+  var st=getSettings(); delete st.lh; delete st.lhW; delete st.lhH; saveSettings(st);
   $("qLetterhead").value="";
   renderLhPreview();
 }
@@ -702,13 +712,13 @@ function renderQuotes(){
 function viewQuote(id){
   var q=loadQuotes().filter(function(x){ return x.id===id; })[0]; if(!q) return;
   var rows=q.items.map(function(i,ix){ return "<tr><td>"+(ix+1)+"</td><td>"+esc(i.name)+"</td><td class='num'>"+i.qty+"</td><td class='num'>"+money(i.price)+"</td><td class='num'>"+money(i.total)+"</td></tr>"; }).join("");
-  $("quoteOutput").innerHTML='<div class="sheet">'+lhImgTag()+'<h3>QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
+  $("quoteOutput").innerHTML=lhWrap('<h3>QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
     +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b><br>Date: '+esc(q.date)+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
     +'<table class="rep" style="margin-top:12px"><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>'+rows
     +'<tr class="tot"><td colspan="4">Total</td><td class="num">'+money(q.total)+'</td></tr></table>'
     +(q.note? '<p style="margin-top:12px;font-size:13.5px">'+esc(q.note)+'</p>':'')
     +(q.acct && (q.acct.bank||q.acct.num) ? '<p style="margin-top:14px;font-size:14px;line-height:1.7"><b>Payment details</b><br>Bank: '+esc(q.acct.bank||"")+'<br>Account number: '+esc(q.acct.num||"")+'<br>Account name: '+esc(q.acct.name||"")+'</p>' : '')
-    +'<p style="margin-top:16px;font-size:13px;color:var(--muted)">Thank you for your business.</p></div>';
+    +'<p style="margin-top:16px;font-size:13px;color:var(--muted)">Thank you for your business.</p>');
   document.querySelector("main").style.display="none";
   document.querySelector("footer").style.display="none";
   $("quoteView").style.display="block";
