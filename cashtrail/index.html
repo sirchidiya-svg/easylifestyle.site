@@ -85,6 +85,7 @@
   @media(max-width:560px){.qrow{grid-template-columns:1fr 1fr}}
   .qrow .rm{background:var(--red-soft);color:var(--red);border:none;border-radius:10px;padding:12px 14px;font-family:inherit;font-weight:800;cursor:pointer}
   .qtotal{font-size:19px;font-weight:800;text-align:right;margin-top:12px}
+  #toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(0,150,70,.93);color:#fff;font-weight:800;font-size:15.5px;padding:13px 30px;border-radius:999px;z-index:90;box-shadow:0 10px 28px rgba(0,0,0,.28)}
   #printArea{display:none}
   @media print{
     body{background:#fff} .topbar,main,footer{display:none!important}
@@ -153,7 +154,7 @@
     </div>
     <label>Items</label>
     <div id="qItems"></div>
-    <button class="btn btn-ghost" onclick="addItemRow()">+ Add another item</button>
+    <button class="btn btn-ghost" onclick="addItem()">+ Add item</button>
     <div class="qtotal">Total: <span id="qTotal">₦0</span></div>
     <label>Note on the quotation (optional)</label>
     <input id="qNote" placeholder="e.g. Prices include delivery within town">
@@ -239,6 +240,7 @@
   </div>
 </div>
 <div id="receiptModal"><button class="close" onclick="closeReceipt()">Close receipt</button><img id="receiptImg" alt="Receipt"></div>
+<div id="toast">Item added</div>
 <div id="printArea"></div>
 
 <script>
@@ -552,6 +554,25 @@ function addItemRow(name,qty,price){
     +'<input type="number" min="0" step="any" placeholder="Unit price ₦" value="'+(price||"")+'" oninput="calcQuote()">'
     +'<button type="button" class="rm" onclick="this.parentElement.remove();calcQuote()">Remove</button>';
   $("qItems").appendChild(wrap);
+  return wrap;
+}
+function showToast(){
+  var t=$("toast"); t.style.display="block";
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(function(){ t.style.display="none"; }, 2200);
+}
+function addItem(){
+  var rows=$("qItems").querySelectorAll(".qrow");
+  var last=rows[rows.length-1]; if(!last) return;
+  var inp=last.querySelectorAll("input");
+  var nm=inp[0].value.trim(), q=inp[1].value, pr=inp[2].value;
+  if(!nm){ alert("Type the item first, then tap + Add item."); return; }
+  var committed=addItemRow(nm, q, pr);
+  $("qItems").insertBefore(committed, last);
+  inp[0].value=""; inp[1].value=""; inp[2].value="";
+  calcQuote();
+  showToast();
+  inp[0].focus();
 }
 function quoteItems(){
   var rows=$("qItems").querySelectorAll(".qrow"), out=[];
