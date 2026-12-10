@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>CashTrail | Follow every naira.</title>
+<style>
+  :root{--green:#00a651;--green-dark:#00713a;--green-soft:#e6f7ee;--ink:#101828;--muted:#667085;--bg:#f5f7f6;--card:#ffffff;--line:#e6eae8;--red:#e5484d;--red-soft:#fdecec}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+  .topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px}
+  .topbar .brand{font-weight:800;font-size:20px;letter-spacing:-.3px}
+  .topbar .brand span{color:var(--green)}
+  main{padding:16px;max-width:860px;margin:0 auto}
+  .balance{background:linear-gradient(135deg,#00a651,#00713a);border-radius:22px;color:#fff;padding:22px;margin-bottom:16px;box-shadow:0 12px 30px rgba(0,122,57,.25)}
+  .balance .lbl{font-size:13px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.8px}
+  .balance .big{font-size:32px;font-weight:800;margin:4px 0 14px;word-break:break-word}
+  .balance .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .balance .mini{background:rgba(255,255,255,.14);border-radius:14px;padding:12px}
+  .balance .mini .l{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
+  .balance .mini .v{font-size:19px;font-weight:800;margin-top:2px;word-break:break-word}
+  .balance select{margin-top:14px;width:100%;padding:11px;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:14.5px;color:var(--green-dark);background:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(16,24,40,.04)}
+  .card h2{font-size:18px;font-weight:800;letter-spacing:-.2px;margin-bottom:6px}
+  label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:#344054}
+  input,select,textarea{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:15.5px;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--green)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .btn{display:block;width:100%;padding:15px;border:none;border-radius:14px;font-family:inherit;font-weight:800;cursor:pointer;margin-top:16px;font-size:16px;color:#fff;background:var(--green)}
+  .btn:active{background:var(--green-dark)}
+  .btn-ghost{background:var(--green-soft);color:var(--green-dark)}
+  .toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f0f3f1;padding:6px;border-radius:14px;margin-top:8px}
+  .toggle button{padding:12px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+  .toggle button.sel-in{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(16,24,40,.08)}
+  .toggle button.sel-out{background:#fff;color:var(--red);box-shadow:0 2px 8px rgba(16,24,40,.08)}
+  .txn{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+  .txn:last-child{border-bottom:none}
+  .avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+  .avatar.in{background:var(--green-soft);color:var(--green-dark)}
+  .avatar.out{background:var(--red-soft);color:var(--red)}
+  .txn .who{flex:1;min-width:0}
+  .txn .who b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .txn .meta{font-size:12.5px;color:var(--muted);line-height:1.5;word-break:break-word}
+  .txn .amt{font-weight:800;font-size:15.5px;white-space:nowrap}
+  .in{color:var(--green-dark)} .out{color:var(--red)}
+  .txn .del{background:none;border:none;color:#b6bfba;font-size:18px;cursor:pointer;padding:2px}
+  .cust{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:9px;color:var(--ink);font-family:inherit;cursor:pointer}
+  .cust b{font-size:15.5px;display:block}
+  .cust span{font-size:12.5px;color:var(--muted)}
+  .cust .ct{text-align:right;font-weight:800;font-size:13.5px;white-space:nowrap}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px}
+  .saved{font-size:13px;color:var(--green-dark);font-weight:700;margin-top:10px;min-height:16px}
+  .empty{color:var(--muted);text-align:center;padding:22px 10px;line-height:1.7}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:2px 18px 28px}
+  footer a{color:var(--green-dark);text-decoration:none;font-weight:700}
+  .rcpt{background:var(--green-soft);color:var(--green-dark);border:none;border-radius:8px;padding:5px 10px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;margin-top:4px}
+  #receiptModal{display:none;position:fixed;inset:0;background:rgba(10,15,12,.92);z-index:50;padding:18px;overflow:auto}
+  #receiptModal img{width:100%;max-width:520px;display:block;margin:10px auto;border-radius:12px}
+  #receiptModal .close{display:block;margin:0 auto;background:#fff;color:#101828;border:none;border-radius:10px;padding:11px 22px;font-family:inherit;font-weight:800;cursor:pointer}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  @media(max-width:560px){.choice{grid-template-columns:1fr}}
+  .choice button{padding:18px;border-radius:14px;border:2px solid var(--line);background:#fff;font-family:inherit;cursor:pointer;text-align:left}
+  .choice button b{display:block;font-size:16.5px;margin-bottom:4px}
+  .choice button span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+  .choice button.sel{border-color:var(--green);background:var(--green-soft)}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:14px}
+  .sheet h3{font-size:20px;font-weight:800}
+  .sheet .sub{color:var(--muted);font-size:13px;margin:4px 0 14px}
+  .ledger{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.ledger{grid-template-columns:1fr}}
+  .ledger h4{font-size:15px;font-weight:800;margin-bottom:8px}
+  table.rep{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  table.rep td.num,table.rep th.num{text-align:right;white-space:nowrap}
+  table.rep tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+  .err{color:var(--red);font-weight:700;font-size:13.5px;margin-top:8px;min-height:16px}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px;flex-wrap:nowrap}
+  .tabbtn{flex:1;background:none;border:none;border-bottom:3px solid transparent;font-family:inherit;font-size:18px;font-weight:800;letter-spacing:-.2px;color:var(--muted);cursor:pointer;padding:2px 1px;text-align:center;line-height:1.25;white-space:nowrap}
+  .tabbtn.active{color:var(--ink);border-bottom-color:var(--green)}
+  .qrow{display:grid;grid-template-columns:2fr .7fr 1fr auto;gap:8px;margin-top:8px;align-items:end}
+  @media(max-width:560px){.qrow{grid-template-columns:1fr 1fr}}
+  .qrow .rm{background:var(--red-soft);color:var(--red);border:none;border-radius:10px;padding:12px 14px;font-family:inherit;font-weight:800;cursor:pointer}
+  .qtotal{font-size:19px;font-weight:800;text-align:right;margin-top:12px}
+  #printArea{display:none}
+  @media print{
+    body{background:#fff} .topbar,main,footer{display:none!important}
+    #printArea{display:block!important;font-family:Arial,sans-serif;color:#000;padding:10px}
+    #printArea table{width:100%;border-collapse:collapse;font-size:13px}
+    #printArea th,#printArea td{border:1px solid #999;padding:6px;text-align:left}
+    #printArea h2{margin-bottom:4px} #printArea p{margin-bottom:10px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="logo">C</div><div class="brand">Cash<span>Trail</span></div></div>
+<main>
+  <div class="balance">
+    <div class="lbl">Difference (in minus out)</div>
+    <div class="big" id="totNet">₦0</div>
+    <div class="split">
+      <div class="mini"><div class="l">Total received</div><div class="v" id="totIn">₦0</div></div>
+      <div class="mini"><div class="l">Total sent</div><div class="v" id="totOut">₦0</div></div>
+    </div>
+    <select id="periodSel" onchange="render()">
+      <option value="all">All time</option>
+      <option value="week">This week</option>
+      <option value="month">This month</option>
+      <option value="year">This year</option>
+    </select>
+  </div>
+  <p class="hint" id="totNote" style="margin:-6px 2px 14px"></p>
+
+  <div class="card">
+    <div class="tabs">
+      <button type="button" id="tabTxn" class="tabbtn active" onclick="switchMode('txn')">Record a<br>transaction</button>
+      <button type="button" id="tabQuote" class="tabbtn" onclick="switchMode('quote')">Quotation</button>
+    </div>
+    <div id="txnPanel">
+    <div class="toggle">
+      <button type="button" id="tgIn" class="sel-in" onclick="setType('in')">Money In</button>
+      <button type="button" id="tgOut" onclick="setType('out')">Money Out</button>
+    </div>
+    <label>Person or business name</label>
+    <input id="fName" placeholder="e.g. Mrs Eze, ABC Stores, Landlord">
+    <div class="row">
+      <div><label>Amount (₦)</label><input id="fAmount" type="number" min="0" step="any" placeholder="e.g. 50000"></div>
+      <div><label>Date</label><input id="fDate" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label>Bank (optional)</label><input id="fBank" placeholder="e.g. GTBank, OPay, Cash"></div>
+      <div><label>Account number (optional)</label><input id="fAcct" placeholder="e.g. 0123456789"></div>
+    </div>
+    <label>What was it for? (optional)</label>
+    <input id="fNote" placeholder="e.g. Payment for 10 bags of rice, Rent for January">
+    <label>Attach a receipt from your bank app (optional)</label>
+    <input type="file" id="fReceipt" accept="image/*" onchange="onReceipt(event)">
+    <div id="receiptPreview"></div>
+    <p class="hint" id="ocrMsg"></p>
+    <button class="btn" onclick="addTxn()">Save transaction</button>
+    <div class="saved" id="savedMsg"></div>
+    </div>
+    <div id="quotePanel" style="display:none">
+<p class="hint" style="margin-top:0">Prepare a price quotation for a customer, save it, and open it as a clean document you can print or share.</p>
+    <label>Customer name</label>
+    <input id="qName" placeholder="e.g. Mrs Eze, ABC Stores">
+    <div class="row">
+      <div><label>Date</label><input id="qDate" type="date"></div>
+      <div><label>Valid until (optional)</label><input id="qValid" type="date"></div>
+    </div>
+    <label>Items</label>
+    <div id="qItems"></div>
+    <button class="btn btn-ghost" onclick="addItemRow()">+ Add another item</button>
+    <div class="qtotal">Total: <span id="qTotal">₦0</span></div>
+    <label>Note on the quotation (optional)</label>
+    <input id="qNote" placeholder="e.g. Prices include delivery within town">
+    <label>Your bank name (for payment)</label>
+    <input id="qBank" placeholder="e.g. GTBank">
+    <div class="row">
+      <div><label>Your account number</label><input id="qAcctNum" placeholder="e.g. 0123456789"></div>
+      <div><label>Your account name</label><input id="qAcctName" placeholder="e.g. Your business name"></div>
+    </div>
+    <p class="hint">These payment details are remembered on this device and printed on every quotation, so the customer knows where to pay.</p>
+    <button class="btn" onclick="saveQuote()">Save quotation</button>
+    <div class="saved" id="qSaved"></div>
+    <div id="qList"></div>
+  
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Search your history</h2>
+    <label>By name, bank, account number, amount or note</label>
+    <input id="searchBox" placeholder="Start typing to search everything..." oninput="render()">
+    <div id="searchResults"></div>
+  </div>
+
+  <div class="card">
+    <h2>Customers</h2>
+    <p class="hint" style="margin-top:0">Everyone you have recorded, newest activity first. Tap a name to see everything between you and them.</p>
+    <div id="custList"></div>
+    <div id="custDetail"></div>
+  </div>
+
+  <div class="card">
+    <h2>Recent activity</h2>
+    <div id="txnList"></div>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="openReport()">Generate report</button>
+      <button class="btn btn-ghost" onclick="exportCSV()">Download records (CSV)</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="backupJSON()">Backup my data</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">Restore a backup</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <p class="hint">Your records live on this device only. Backup regularly and keep the file safe, so your history survives even if you change phones.</p>
+  </div>
+</main>
+<footer>CashTrail &middot; <a href="https://easylifestyle.site" target="_blank" rel="noopener">easylifestyle.site product</a> &middot; Follow every naira.</footer>
+<div id="reportView" style="display:none">
+  <div class="card">
+    <div id="reportControls">
+    <h2>Generate a report</h2>
+    <p class="hint" style="margin-top:0">Choose the kind of report you want. It opens here as its own page, ready to read or print.</p>
+    <div class="choice">
+      <button type="button" id="chBook" onclick="chooseType('book')"><b>Book Keeping</b><span>Both sides of the book: credit on one side, debit on the other, with totals and the balance.</span></button>
+      <button type="button" id="chStmt" onclick="chooseType('stmt')"><b>Account statement</b><span>Like a bank statement for a chosen period, with a running balance. The period must be at least one month.</span></button>
+    </div>
+    <div id="bookPanel" style="display:none">
+      <button class="btn" onclick="genBook()">Open book keeping report</button>
+    </div>
+    <div id="stmtPanel" style="display:none">
+      <div class="row">
+        <div><label>From</label><input type="date" id="sFrom"></div>
+        <div><label>To</label><input type="date" id="sTo"></div>
+      </div>
+      <div class="err" id="stmtErr"></div>
+      <button class="btn" onclick="genStatement()">Open account statement</button>
+    </div>
+    </div>
+    <div id="reportOutput"></div>
+    <div class="row" id="reportBtns" style="display:none">
+      <button class="btn btn-ghost" onclick="printReport()">Print this report</button>
+      <button class="btn btn-ghost" onclick="closeReport()">Back to CashTrail</button>
+    </div>
+  </div>
+</div>
+<div id="quoteView" style="display:none">
+  <div class="card">
+    <div id="quoteOutput"></div>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="printQuote()">Print this quotation</button>
+      <button class="btn btn-ghost" onclick="closeQuote()">Back to CashTrail</button>
+    </div>
+  </div>
+</div>
+<div id="receiptModal"><button class="close" onclick="closeReceipt()">Close receipt</button><img id="receiptImg" alt="Receipt"></div>
+<div id="printArea"></div>
+
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function money(n){ n=Number(n||0); return (n<0? "-₦" : "₦") + Math.abs(n).toLocaleString("en-NG",{maximumFractionDigits:2}); }
+var txType = "in";
+var pendingReceipt = "";
+var viewCust = "";
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem("ct_txns")||"null") || seed(); }catch(e){ return seed(); }
+}
+function seed(){
+  var today=new Date(), d=function(days){ var x=new Date(today); x.setDate(x.getDate()-days); return x.toISOString().slice(0,10); };
+  var sample=[
+    {id:"s1",type:"in",name:"Mrs Eze",amount:75000,date:d(2),bank:"GTBank",acct:"0123456789",note:"Payment for goods supplied"},
+    {id:"s2",type:"out",name:"ABC Wholesale",amount:210000,date:d(9),bank:"Access Bank",acct:"0987654321",note:"Stock purchase, drinks and provisions"},
+    {id:"s3",type:"in",name:"Mrs Eze",amount:25000,date:d(30),bank:"Cash",acct:"",note:"Balance for last month supply"},
+    {id:"s4",type:"out",name:"Shop Rent",amount:150000,date:d(45),bank:"UBA",acct:"",note:"Rent for the quarter"}
+  ];
+  localStorage.setItem("ct_txns",JSON.stringify(sample));
+  localStorage.setItem("ct_sample","1");
+  return sample;
+}
+function saveAll(t){ localStorage.setItem("ct_txns",JSON.stringify(t)); }
+function allTxns(){ return load().slice().sort(function(a,b){ return (b.date+a.id).localeCompare(a.date+b.id); }); }
+
+function inPeriod(t){
+  var p=$("periodSel").value; if(p==="all") return true;
+  var d=new Date(t.date+"T00:00:00"), now=new Date();
+  if(p==="year") return d.getFullYear()===now.getFullYear();
+  if(p==="month") return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
+  if(p==="week"){ var day=(now.getDay()+6)%7; var mon=new Date(now); mon.setDate(now.getDate()-day); mon.setHours(0,0,0,0); return d>=mon; }
+  return true;
+}
+function setType(t){
+  txType=t;
+  $("tgIn").className = t==="in" ? "sel-in" : "";
+  $("tgOut").className = t==="out" ? "sel-out" : "";
+}
+function onReceipt(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=760, sc=Math.min(1, max/Math.max(img.width,img.height));
+      var cv=document.createElement("canvas"); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      pendingReceipt=cv.toDataURL("image/jpeg",0.72);
+      $("receiptPreview").innerHTML='<img src="'+pendingReceipt+'" style="width:110px;border-radius:10px;margin-top:10px;border:1px solid var(--line)">';
+      readReceiptText(f);
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function loadTesseract(cb){
+  if(window.Tesseract) return cb();
+  var sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  sc.onload=cb;
+  sc.onerror=function(){ $("ocrMsg").textContent="The receipt is attached. The receipt reader could not load, check your internet, or fill the form by hand."; };
+  document.head.appendChild(sc);
+}
+function readReceiptText(file){
+  $("ocrMsg").textContent="Reading your receipt, one moment...";
+  loadTesseract(function(){
+    Tesseract.recognize(file,"eng").then(function(res){ parseReceipt(res.data.text||""); })
+    .catch(function(){ $("ocrMsg").textContent="The receipt is attached. I could not read its details, please fill the form by hand."; });
+  });
+}
+function parseReceipt(text){
+  var found=[];
+  /* amount: prefer a number near the word amount, else the largest sensible figure */
+  var nums=[], m, re=/(?:\u20A6|NGN)?\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{2})?|[0-9]+\.[0-9]{2}|[0-9]{4,})/g;
+  while((m=re.exec(text))!==null){ var v=parseFloat(m[1].replace(/,/g,"")); if(v>0 && v<100000000) nums.push({v:v, i:m.index}); }
+  var amt=null, ai=text.toLowerCase().indexOf("amount");
+  if(ai>=0){ var near=nums.filter(function(n){ return Math.abs(n.i-ai)<60; }); if(near.length) amt=near[0].v; }
+  if(amt===null && nums.length) amt=Math.max.apply(null, nums.map(function(n){return n.v;}));
+  if(amt){ $("fAmount").value=amt; found.push("amount "+money(amt)); }
+  /* date */
+  var d=null, dm=text.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
+  if(dm){ var yy=dm[3].length===2? "20"+dm[3] : dm[3]; d=yy+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[1]).slice(-2); }
+  if(!d){ var months={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+    var m2=text.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/i) || text.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})/i);
+    if(m2){ if(/^\d/.test(m2[1])) d=m2[3]+"-"+("0"+months[m2[2].toLowerCase().slice(0,3)]).slice(-2)+"-"+("0"+m2[1]).slice(-2);
+             else d=m2[3]+"-"+("0"+months[m2[1].toLowerCase().slice(0,3)]).slice(-2)+"-"+("0"+m2[2]).slice(-2); } }
+  if(d){ $("fDate").value=d; found.push("date "+d); }
+  /* direction */
+  var low=text.toLowerCase();
+  if(/debit|sent to|transfer to|payment to/.test(low) && !/credit alert|received from/.test(low)) setType("out");
+  else if(/credit|received|deposit/.test(low)) setType("in");
+  /* bank */
+  var banks=["GTBank","Guaranty Trust","Access Bank","UBA","United Bank for Africa","First Bank","Zenith Bank","OPay","PalmPay","Kuda","Moniepoint","Fidelity Bank","Stanbic","Sterling Bank","Wema Bank","Ecobank","FCMB","Union Bank","Keystone","Polaris Bank"];
+  for(var i=0;i<banks.length;i++){ if(low.indexOf(banks[i].toLowerCase())>=0){ $("fBank").value=banks[i]; found.push("bank "+banks[i]); break; } }
+  /* name */
+  var lines=text.split(/\n/).map(function(x){return x.trim();}).filter(function(x){return x.length>2;});
+  var nm="";
+  for(var j=0;j<lines.length;j++){ var km=lines[j].match(/(beneficiary|recipient|receiver|sender|sent to|paid to|transfer to|from)\s*[:\-]?\s*(.+)/i); if(km && km[2] && km[2].length>2){ nm=km[2].replace(/[^A-Za-z .&'-]/g,"").trim(); if(nm) break; } }
+  if(nm){ $("fName").value=nm; found.push("name "+nm); }
+  $("ocrMsg").textContent = found.length ? ("Receipt read: "+found.join(", ")+". Check the form, fix anything, then save.") : "The receipt is attached. I could not read its details clearly, please fill the form by hand.";
+}
+function viewReceipt(id){
+  var t=load().filter(function(x){return x.id===id;})[0];
+  if(t && t.receipt){ $("receiptImg").src=t.receipt; $("receiptModal").style.display="block"; }
+}
+function closeReceipt(){ $("receiptModal").style.display="none"; }
+function addTxn(){
+  var name=$("fName").value.trim(), amt=parseFloat($("fAmount").value), date=$("fDate").value;
+  if(!name){ alert("Enter the person or business name."); return; }
+  if(!amt || amt<=0){ alert("Enter the amount."); return; }
+  if(!date){ alert("Pick the date."); return; }
+  var t=load();
+  var rec={id:"t"+Date.now(), type:txType, name:name, amount:amt, date:date, bank:$("fBank").value.trim(), acct:$("fAcct").value.trim(), note:$("fNote").value.trim(), receipt:pendingReceipt||""};
+  t.push(rec);
+  try{ saveAll(t); }
+  catch(e){ rec.receipt=""; try{ saveAll(t); alert("Saved, but the receipt picture was too big to keep on this device. The transaction itself is recorded."); }catch(e2){ alert("This device storage is full. Backup your data, then try again."); return; } }
+  $("fName").value=""; $("fAmount").value=""; $("fBank").value=""; $("fAcct").value=""; $("fNote").value="";
+  pendingReceipt=""; $("fReceipt").value=""; $("receiptPreview").innerHTML=""; $("ocrMsg").textContent="";
+  $("savedMsg").textContent="Saved: "+(txType==="in"?"received from ":"sent to ")+name+", "+money(amt)+".";
+  render();
+}
+function delTxn(id){
+  if(!confirm("Delete this transaction? This cannot be undone.")) return;
+  saveAll(load().filter(function(x){ return x.id!==id; }));
+  render();
+}
+function txnRow(t){
+  var ini=esc((t.name||"?").trim().charAt(0).toUpperCase());
+  return '<div class="txn"><div class="avatar '+(t.type==="in"?"in":"out")+'">'+ini+'</div><div class="who"><b>'+esc(t.name)+'</b><div class="meta">'
+    + esc(t.date) + (t.bank? " &middot; "+esc(t.bank):"") + (t.acct? " &middot; "+esc(t.acct):"") + (t.note? "<br>"+esc(t.note):"")
+    + (t.note? "" : "") + (t.receipt? '<br><button class="rcpt" onclick="viewReceipt(\''+t.id+'\')">View receipt</button>' : "")
+    + '</div></div><div class="amt '+(t.type==="in"?"in":"out")+'">'+(t.type==="in"?"+":"-")+money(t.amount)+'</div>'
+    + '<button class="del" title="Delete" onclick="delTxn(\''+t.id+'\')">&times;</button></div>';
+}
+function customers(){
+  var map={};
+  allTxns().forEach(function(t){
+    var k=t.name.toLowerCase();
+    if(!map[k]) map[k]={name:t.name, inTot:0, outTot:0, count:0, last:t.date};
+    if(t.type==="in") map[k].inTot+=t.amount; else map[k].outTot+=t.amount;
+    map[k].count++; if(t.date>map[k].last) map[k].last=t.date;
+  });
+  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){ return b.last.localeCompare(a.last); });
+}
+function showCust(name){
+  viewCust = (viewCust===name) ? "" : name;
+  render();
+}
+function render(){
+  var list=allTxns(), per=list.filter(inPeriod);
+  var tin=0, tout=0;
+  per.forEach(function(t){ if(t.type==="in") tin+=t.amount; else tout+=t.amount; });
+  $("totIn").textContent=money(tin); $("totOut").textContent=money(tout);
+  $("totNet").textContent=money(tin-tout);
+  var pl={all:"all time",week:"this week",month:"this month",year:"this year"}[$("periodSel").value];
+  $("totNote").textContent="Exact totals for "+pl+", from "+per.length+" recorded transaction"+(per.length===1?"":"s")+"."
+    + (localStorage.getItem("ct_sample") ? " Sample records are included so you can see how it works. Delete them anytime with the x on each one." : "");
+
+  var q=($("searchBox").value||"").trim().toLowerCase();
+  var sr=$("searchResults");
+  if(q){
+    var hits=list.filter(function(t){
+      return t.name.toLowerCase().indexOf(q)>=0 || (t.bank||"").toLowerCase().indexOf(q)>=0
+        || (t.acct||"").indexOf(q)>=0 || String(t.amount).indexOf(q)>=0 || (t.note||"").toLowerCase().indexOf(q)>=0;
+    });
+    sr.innerHTML = hits.length ? hits.map(txnRow).join("") : '<div class="empty">No transaction matches "'+esc(q)+'".</div>';
+  } else sr.innerHTML = '<p class="hint">Your full history is searchable, no matter how long ago it happened.</p>';
+
+  var cs=customers(), cl=$("custList");
+  cl.innerHTML = cs.length ? cs.map(function(c){
+    return '<button class="cust" onclick="showCust(this.getAttribute(\'data-n\'))" data-n="'+esc(c.name)+'"><span><b>'+esc(c.name)+'</b><span>'+c.count+' transaction'+(c.count===1?"":"s")+' &middot; last '+esc(c.last)+'</span></span><span class="ct"><span class="in">+'+money(c.inTot)+'</span><br><span class="out">-'+money(c.outTot)+'</span></span></button>';
+  }).join("") : '<div class="empty">No customers yet. Record your first transaction above.</div>';
+
+  var cd=$("custDetail");
+  if(viewCust){
+    var mine=list.filter(function(t){ return t.name===viewCust; });
+    var ci=0, co=0; mine.forEach(function(t){ if(t.type==="in") ci+=t.amount; else co+=t.amount; });
+    cd.innerHTML='<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b style="font-size:17px">'+esc(viewCust)+'</b>'
+      +'<p class="hint">Received from them: <b class="in">'+money(ci)+'</b> &middot; Sent to them: <b class="out">'+money(co)+'</b> &middot; Difference: <b>'+money(ci-co)+'</b></p>'
+      + mine.map(txnRow).join("") + '</div>';
+  } else cd.innerHTML="";
+
+  $("txnList").innerHTML = list.length ? list.slice(0,30).map(txnRow).join("") : '<div class="empty">Nothing recorded yet.</div>';
+}
+var reportType="";
+function openReport(){
+  document.querySelector("main").style.display="none";
+  document.querySelector("footer").style.display="none";
+  $("reportView").style.display="block";
+  $("reportControls").style.display="";
+  $("reportOutput").innerHTML="";
+  $("reportBtns").style.display="none";
+  window.scrollTo(0,0);
+}
+function showCleanReport(){
+  $("reportControls").style.display="none";
+  $("reportBtns").style.display="";
+  window.scrollTo(0,0);
+}
+function closeReport(){
+  $("reportView").style.display="none";
+  document.querySelector("main").style.display="";
+  document.querySelector("footer").style.display="";
+}
+function chooseType(t){
+  reportType=t;
+  $("chBook").className = t==="book" ? "sel" : "";
+  $("chStmt").className = t==="stmt" ? "sel" : "";
+  $("bookPanel").style.display = t==="book" ? "" : "none";
+  $("stmtPanel").style.display = t==="stmt" ? "" : "none";
+  $("reportOutput").innerHTML="";
+}
+function sideTable(title, rows, cls){
+  var tot=0, body=rows.map(function(t){ tot+=t.amount; return "<tr><td>"+esc(t.date)+"</td><td>"+esc(t.name)+(t.note?"<br><span style='color:var(--muted)'>"+esc(t.note)+"</span>":"")+"</td><td class='num'>"+money(t.amount)+"</td></tr>"; }).join("");
+  return '<div><h4 class="'+cls+'">'+title+'</h4><table class="rep"><tr><th>Date</th><th>Details</th><th class="num">Amount</th></tr>'+body+'<tr class="tot"><td colspan="2">Total '+title.toLowerCase()+'</td><td class="num">'+money(tot)+'</td></tr></table></div>';
+}
+function genBook(){
+  var list=allTxns().slice().sort(function(a,b){ return a.date.localeCompare(b.date); });
+  var ins=list.filter(function(t){return t.type==="in";}), outs=list.filter(function(t){return t.type==="out";});
+  var ti=ins.reduce(function(a,t){return a+t.amount;},0), to2=outs.reduce(function(a,t){return a+t.amount;},0);
+  var rows=Math.max(ins.length, outs.length), body="";
+  function cell(t){ return t ? "<td>"+esc(t.date)+"</td><td>"+esc(t.name)+(t.note?"<br><span style='color:#667085'>"+esc(t.note)+"</span>":"")+"</td><td class='num'>"+money(t.amount)+"</td>" : "<td></td><td></td><td class='num'></td>"; }
+  for(var i=0;i<rows;i++){ body+="<tr>"+cell(ins[i])+cell(outs[i])+"</tr>"; }
+  var range = list.length ? (list[0].date+" to "+list[list.length-1].date) : "no records yet";
+  $("reportOutput").innerHTML='<div class="sheet"><h3>Book Keeping Report</h3><div class="sub">CashTrail &middot; All records &middot; '+range+' &middot; Generated '+new Date().toLocaleDateString("en-GB")+'</div>'
+    +'<table class="rep"><tr><th colspan="3" style="color:#00713a;font-size:15px">Credit (money in)</th><th colspan="3" style="color:#e5484d;font-size:15px">Debit (money out)</th></tr>'
+    +'<tr><th>Date</th><th>Details</th><th class="num">Amount</th><th>Date</th><th>Details</th><th class="num">Amount</th></tr>'
+    + body
+    +'<tr class="tot"><td colspan="2">Total credit (money in)</td><td class="num">'+money(ti)+'</td><td colspan="2">Total debit (money out)</td><td class="num">'+money(to2)+'</td></tr></table>'
+    +'<p style="margin-top:16px;font-weight:800">Balance: '+money(ti-to2)+' &nbsp;<span style="font-weight:600;color:#667085">(total credit '+money(ti)+' minus total debit '+money(to2)+')</span></p></div>';
+  showCleanReport();
+}
+function addOneMonth(ds){
+  var d=new Date(ds+"T00:00:00"); d.setMonth(d.getMonth()+1); return d;
+}
+function genStatement(){
+  var f=$("sFrom").value, to=$("sTo").value, err=$("stmtErr");
+  if(!f || !to){ err.textContent="Choose both the start and end dates."; return; }
+  if(to<=f){ err.textContent="The end date must be after the start date."; return; }
+  if(new Date(to+"T00:00:00") < addOneMonth(f)){ err.textContent="An account statement must cover at least one month. Please widen the period."; return; }
+  err.textContent="";
+  showCleanReport();
+  var all=allTxns().slice().sort(function(a,b){ return a.date.localeCompare(b.date) || a.id.localeCompare(b.id); });
+  var opening=0; all.forEach(function(t){ if(t.date<f) opening += (t.type==="in"? t.amount : -t.amount); });
+  var rows=all.filter(function(t){ return t.date>=f && t.date<=to; });
+  var bal=opening, ti=0, to2=0;
+  var body=rows.map(function(t){
+    if(t.type==="in"){ bal+=t.amount; ti+=t.amount; } else { bal-=t.amount; to2+=t.amount; }
+    return "<tr><td>"+esc(t.date)+"</td><td>"+esc(t.name)+(t.note?"<br><span style='color:var(--muted)'>"+esc(t.note)+"</span>":"")+"</td><td class='num'>"+(t.type==="out"? money(t.amount):"")+"</td><td class='num'>"+(t.type==="in"? money(t.amount):"")+"</td><td class='num'>"+money(bal)+"</td></tr>";
+  }).join("");
+  $("reportOutput").innerHTML='<div class="sheet"><h3>Account Statement</h3><div class="sub">CashTrail &middot; '+f+' to '+to+' &middot; Generated '+new Date().toLocaleDateString("en-GB")+'</div>'
+    +'<p style="font-size:14px;margin-bottom:10px">Opening balance: <b>'+money(opening)+'</b></p>'
+    +'<table class="rep"><tr><th>Date</th><th>Details</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>'+body
+    +'<tr class="tot"><td colspan="2">Totals for the period</td><td class="num">'+money(to2)+'</td><td class="num">'+money(ti)+'</td><td class="num">'+money(bal)+'</td></tr></table>'
+    +'<p style="margin-top:12px;font-weight:800">Closing balance: '+money(bal)+'</p></div>';
+}
+function printReport(){
+  var out=$("reportOutput").innerHTML;
+  if(!out){ alert("Generate a report first."); return; }
+  $("printArea").innerHTML='<style>#printArea{font-family:Arial,sans-serif;color:#000}#printArea h3{font-size:20px;margin-bottom:4px}#printArea .sub{color:#444;font-size:13px;margin-bottom:14px}#printArea table.rep{width:100%;border-collapse:collapse;font-size:13px}#printArea table.rep th,#printArea table.rep td{border:1px solid #999;padding:6px;text-align:left;vertical-align:top}#printArea table.rep td.num,#printArea table.rep th.num{text-align:right}#printArea tr.tot td{font-weight:bold;border-top:2px solid #000}</style>'+out;
+  window.print();
+}
+function printStatement(){
+  var list=allTxns().filter(inPeriod);
+  var tin=0, tout=0; list.forEach(function(t){ if(t.type==="in") tin+=t.amount; else tout+=t.amount; });
+  var rows=list.map(function(t){ return "<tr><td>"+esc(t.date)+"</td><td>"+esc(t.name)+"</td><td>"+(t.type==="in"?"In":"Out")+"</td><td>"+esc(t.bank||"")+" "+esc(t.acct||"")+"</td><td>"+esc(t.note||"")+"</td><td style='text-align:right'>"+money(t.amount)+"</td></tr>"; }).join("");
+  $("printArea").innerHTML="<h2>CashTrail Statement</h2><p>Total received: "+money(tin)+" &middot; Total sent: "+money(tout)+" &middot; Difference: "+money(tin-tout)+"</p><table><tr><th>Date</th><th>Name</th><th>Type</th><th>Bank / Account</th><th>Note</th><th style='text-align:right'>Amount</th></tr>"+rows+"</table>";
+  window.print();
+}
+function download(name, content, type){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([content],{type:type})); a.download=name; a.click();
+}
+function exportCSV(){
+  var rows=[["Date","Type","Name","Amount","Bank","Account","Note"]].concat(allTxns().map(function(t){
+    return [t.date, t.type==="in"?"In":"Out", t.name, t.amount, t.bank||"", t.acct||"", t.note||""];
+  }));
+  var csv=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  download("cashtrail-records.csv", csv, "text/csv");
+}
+function backupJSON(){ download("cashtrail-backup.json", JSON.stringify(load(),null,2), "application/json"); }
+function importJSON(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(r.result);
+      if(!Array.isArray(data)) throw new Error("bad file");
+      saveAll(data); localStorage.removeItem("ct_sample");
+      alert("Backup restored: "+data.length+" transactions."); render();
+    }catch(e){ alert("That file could not be read as a CashTrail backup."); }
+  };
+  r.readAsText(f);
+}
+
+/* ---------------- Quotations (preview feature) ---------------- */
+function switchMode(m){
+  $("txnPanel").style.display = m==="txn" ? "" : "none";
+  $("quotePanel").style.display = m==="quote" ? "" : "none";
+  $("tabTxn").className = "tabbtn" + (m==="txn" ? " active" : "");
+  $("tabQuote").className = "tabbtn" + (m==="quote" ? " active" : "");
+}
+function loadQuotes(){ try{ return JSON.parse(localStorage.getItem("ct_quotes")||"[]"); }catch(e){ return []; } }
+function saveQuotes(q){ localStorage.setItem("ct_quotes",JSON.stringify(q)); }
+function addItemRow(name,qty,price){
+  var wrap=document.createElement("div"); wrap.className="qrow";
+  wrap.innerHTML='<input placeholder="Item or service" value="'+esc(name||"")+'" oninput="calcQuote()">'
+    +'<input type="number" min="0" step="any" placeholder="Qty" value="'+(qty||"")+'" oninput="calcQuote()">'
+    +'<input type="number" min="0" step="any" placeholder="Unit price ₦" value="'+(price||"")+'" oninput="calcQuote()">'
+    +'<button type="button" class="rm" onclick="this.parentElement.remove();calcQuote()">Remove</button>';
+  $("qItems").appendChild(wrap);
+}
+function quoteItems(){
+  var rows=$("qItems").querySelectorAll(".qrow"), out=[];
+  rows.forEach(function(r){
+    var inp=r.querySelectorAll("input");
+    var nm=inp[0].value.trim(), q=parseFloat(inp[1].value)||0, pr=parseFloat(inp[2].value)||0;
+    if(nm) out.push({name:nm, qty:q, price:pr, total:q*pr});
+  });
+  return out;
+}
+function calcQuote(){
+  var t=quoteItems().reduce(function(a,i){return a+i.total;},0);
+  $("qTotal").textContent=money(t);
+  return t;
+}
+function saveQuote(){
+  var name=$("qName").value.trim();
+  if(!name){ alert("Enter the customer name."); return; }
+  var items=quoteItems();
+  if(!items.length){ alert("Add at least one item."); return; }
+  var acct={bank:$("qBank").value.trim(), num:$("qAcctNum").value.trim(), name:$("qAcctName").value.trim()};
+  localStorage.setItem("ct_settings",JSON.stringify(acct));
+  var qs=loadQuotes();
+  qs.push({id:"q"+Date.now(), name:name, date:$("qDate").value||new Date().toISOString().slice(0,10), valid:$("qValid").value, items:items, total:calcQuote(), note:$("qNote").value.trim(), status:"Draft", acct:acct});
+  saveQuotes(qs);
+  $("qName").value=""; $("qNote").value=""; $("qValid").value=""; $("qItems").innerHTML=""; addItemRow(); calcQuote();
+  $("qSaved").textContent="Quotation saved for "+name+".";
+  renderQuotes();
+}
+function delQuote(id){
+  if(!confirm("Delete this quotation?")) return;
+  saveQuotes(loadQuotes().filter(function(q){ return q.id!==id; }));
+  renderQuotes();
+}
+function setQStatus(id, st){
+  var qs=loadQuotes(); qs.forEach(function(q){ if(q.id===id) q.status=st; }); saveQuotes(qs); renderQuotes();
+}
+function renderQuotes(){
+  var qs=loadQuotes().slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  $("qList").innerHTML = qs.length ? qs.map(function(q){
+    return '<div class="txn"><div class="who"><b>'+esc(q.name)+'</b><div class="meta">Quotation &middot; '+esc(q.date)+' &middot; '+q.items.length+' item'+(q.items.length===1?"":"s")+' &middot; Status: '+esc(q.status)+'</div></div>'
+      +'<div class="amt">'+money(q.total)+'</div></div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px">'
+      +'<button class="rcpt" onclick="viewQuote(&quot;'+q.id+'&quot;)">Open quotation</button>'
+      +'<button class="rcpt" onclick="setQStatus(&quot;'+q.id+'&quot;,&quot;Sent&quot;)">Mark sent</button>'
+      +'<button class="rcpt" onclick="setQStatus(&quot;'+q.id+'&quot;,&quot;Accepted&quot;)">Mark accepted</button>'
+      +'<button class="rcpt" onclick="delQuote(&quot;'+q.id+'&quot;)">Delete</button></div>';
+  }).join("") : '<p class="hint">No quotations yet. Your saved quotations will appear here.</p>';
+}
+function viewQuote(id){
+  var q=loadQuotes().filter(function(x){ return x.id===id; })[0]; if(!q) return;
+  var rows=q.items.map(function(i,ix){ return "<tr><td>"+(ix+1)+"</td><td>"+esc(i.name)+"</td><td class='num'>"+i.qty+"</td><td class='num'>"+money(i.price)+"</td><td class='num'>"+money(i.total)+"</td></tr>"; }).join("");
+  $("quoteOutput").innerHTML='<div class="sheet"><h3>QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
+    +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b><br>Date: '+esc(q.date)+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<br>Status: '+esc(q.status)+'</p>'
+    +'<table class="rep" style="margin-top:12px"><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>'+rows
+    +'<tr class="tot"><td colspan="4">Total</td><td class="num">'+money(q.total)+'</td></tr></table>'
+    +(q.note? '<p style="margin-top:12px;font-size:13.5px">'+esc(q.note)+'</p>':'')
+    +(q.acct && (q.acct.bank||q.acct.num) ? '<p style="margin-top:14px;font-size:14px;line-height:1.7"><b>Payment details</b><br>Bank: '+esc(q.acct.bank||"")+'<br>Account number: '+esc(q.acct.num||"")+'<br>Account name: '+esc(q.acct.name||"")+'</p>' : '')
+    +'<p style="margin-top:16px;font-size:13px;color:var(--muted)">Thank you for your business.</p></div>';
+  document.querySelector("main").style.display="none";
+  document.querySelector("footer").style.display="none";
+  $("quoteView").style.display="block";
+  window.scrollTo(0,0);
+}
+function closeQuote(){
+  $("quoteView").style.display="none";
+  document.querySelector("main").style.display="";
+  document.querySelector("footer").style.display="";
+}
+function printQuote(){
+  $("printArea").innerHTML='<style>#printArea{font-family:Arial,sans-serif;color:#000}#printArea h3{font-size:20px;margin-bottom:4px}#printArea .sub{color:#444;font-size:13px;margin-bottom:14px}#printArea table.rep{width:100%;border-collapse:collapse;font-size:13px}#printArea table.rep th,#printArea table.rep td{border:1px solid #999;padding:6px;text-align:left}#printArea table.rep td.num,#printArea table.rep th.num{text-align:right}#printArea tr.tot td{font-weight:bold;border-top:2px solid #000}</style>'+$("quoteOutput").innerHTML;
+  window.print();
+}
+
+/* init */
+$("fDate").value=new Date().toISOString().slice(0,10);
+$("qDate").value=new Date().toISOString().slice(0,10);
+try{ var st=JSON.parse(localStorage.getItem("ct_settings")||"{}"); if(st.bank) $("qBank").value=st.bank; if(st.num) $("qAcctNum").value=st.num; if(st.name) $("qAcctName").value=st.name; }catch(e){}
+addItemRow();
+render(); renderQuotes();
+</script>
+</body>
+</html>
