@@ -93,6 +93,8 @@
   .pitem .pt{font-weight:800;white-space:nowrap}
   .ebtn{background:var(--green-soft);color:var(--green-dark);border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
   .rbtn{background:var(--red-soft);color:var(--red);border:none;border-radius:9px;padding:8px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+  #qSheet{display:none;position:fixed;inset:0;z-index:95;background:rgba(10,15,12,.45)}
+  #qSheet .panel{position:absolute;top:0;left:0;right:0;background:#fff;color:var(--ink);border-radius:0 0 20px 20px;padding:18px;max-height:86vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.3)}
   #toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(0,150,70,.93);color:#fff;font-weight:800;font-size:15.5px;padding:13px 30px;border-radius:999px;z-index:90;box-shadow:0 10px 28px rgba(0,0,0,.28)}
   #printArea{display:none}
   @media print{
@@ -167,8 +169,8 @@
       <input id="qiPrice" type="number" min="0" step="any" placeholder="Unit price ₦">
     </div>
     <button class="btn btn-ghost" onclick="addItem()">+ Add item</button>
-    <div id="qPreviewWrap" style="display:none">
-      <label>Preview items</label>
+    <button class="btn btn-ghost" id="previewBtn" onclick="togglePreviewItems()">Preview items (0)</button>
+    <div id="qPreviewInline" style="display:none">
       <div id="qPreviewList"></div>
     </div>
     <div class="qtotal">Total: <span id="qTotal">₦0</span></div>
@@ -256,6 +258,7 @@
   </div>
 </div>
 <div id="receiptModal"><button class="close" onclick="closeReceipt()">Close receipt</button><img id="receiptImg" alt="Receipt"></div>
+<div id="qSheet"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:17px">Preview items</b><button type="button" class="rbtn" onclick="closeSheet()">Close</button></div><div id="qSheetList"></div><div class="qtotal">Total: <span id="qSheetTotal">₦0</span></div></div></div>
 <div id="toast">Item added</div>
 <div id="printArea"></div>
 
@@ -588,6 +591,7 @@ function addItem(){
 }
 function editPreviewItem(i){
   var it=currentItems[i]; if(!it) return;
+  closeSheet();
   $("qiName").value=it.name; $("qiQty").value=it.qty; $("qiPrice").value=it.price;
   editingIndex=i;
   $("qiName").focus();
@@ -600,13 +604,25 @@ function removePreviewItem(i){
   calcQuote();
 }
 function renderPreviewItems(){
-  $("qPreviewWrap").style.display = currentItems.length ? "" : "none";
-  $("qPreviewList").innerHTML = currentItems.map(function(it,i){
+  var html = currentItems.length ? currentItems.map(function(it,i){
     return '<div class="pitem"><div class="pi"><b>'+esc(it.name)+'</b><span>'+it.qty+' x '+money(it.price)+'</span></div><div class="pt">'+money(it.total)+'</div>'
       +'<button type="button" class="ebtn" onclick="editPreviewItem('+i+')">Edit</button>'
       +'<button type="button" class="rbtn" onclick="removePreviewItem('+i+')">Remove</button></div>';
-  }).join("");
+  }).join("") : '<p class="hint">No items added yet. Add an item above first.</p>';
+  $("qPreviewList").innerHTML = html;
+  $("qSheetList").innerHTML = html;
+  $("qSheetTotal").textContent = money(currentItems.reduce(function(a,i){ return a+i.total; },0));
+  $("previewBtn").textContent = "Preview items ("+currentItems.length+")";
 }
+function togglePreviewItems(){
+  renderPreviewItems();
+  if(window.innerWidth<=700){ $("qSheet").style.display="block"; }
+  else{
+    var el=$("qPreviewInline");
+    el.style.display = el.style.display==="none" ? "" : "none";
+  }
+}
+function closeSheet(){ $("qSheet").style.display="none"; }
 function quoteItems(){ return currentItems; }
 function calcQuote(){
   var t=currentItems.reduce(function(a,i){ return a+i.total; },0);
