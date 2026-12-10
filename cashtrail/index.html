@@ -97,6 +97,8 @@
   .lh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
   .lh-content{position:absolute;top:21%;left:8%;right:8%;bottom:11%;overflow:hidden;color:#101828}
   .lh-content h3{font-size:19px;font-weight:800;margin-bottom:2px}
+  .lh-content h3.doc-title{text-align:center}
+  .lh-content .lh-date{text-align:right;font-size:13.5px;margin-bottom:8px}
   .lh-content .sub{color:#667085;font-size:12px;margin-bottom:10px}
   .lh-content table.rep{font-size:12.5px}
   #qSheet{display:none;position:fixed;inset:0;z-index:95;background:rgba(10,15,12,.45)}
@@ -166,6 +168,8 @@
 <p class="hint" style="margin-top:0">Prepare a price quotation for a customer, save it, and open it as a clean document you can print or share.</p>
     <label>Customer name</label>
     <input id="qName" placeholder="e.g. Mrs Eze, ABC Stores">
+    <label>Customer address (optional)</label>
+    <input id="qAddr" placeholder="Customer address, shown under their name">
     <div class="row">
       <div><label>Date</label><input id="qDate" type="date"></div>
       <div><label>Valid until (optional)</label><input id="qValid" type="date"></div>
@@ -714,9 +718,9 @@ function saveQuote(){
   var acct={bank:$("qBank").value.trim(), num:$("qAcctNum").value.trim(), name:$("qAcctName").value.trim()};
   var stNow=getSettings(); stNow.bank=acct.bank; stNow.num=acct.num; stNow.name=acct.name; saveSettings(stNow);
   var qs=loadQuotes();
-  qs.push({id:"q"+Date.now(), name:name, date:$("qDate").value||new Date().toISOString().slice(0,10), valid:$("qValid").value, items:items, total:calcQuote(), note:$("qNote").value.trim(), status:"Draft", acct:acct});
+  qs.push({id:"q"+Date.now(), name:name, addr:$("qAddr").value.trim(), date:$("qDate").value||new Date().toISOString().slice(0,10), valid:$("qValid").value, items:items, total:calcQuote(), note:$("qNote").value.trim(), status:"Draft", acct:acct});
   saveQuotes(qs);
-  $("qName").value=""; $("qNote").value=""; $("qValid").value=""; currentItems=[]; clearWorkingItem(); renderPreviewItems(); calcQuote();
+  $("qName").value=""; $("qAddr").value=""; $("qNote").value=""; $("qValid").value=""; currentItems=[]; clearWorkingItem(); renderPreviewItems(); calcQuote();
   $("qSaved").textContent="Quotation saved for "+name+".";
   renderQuotes();
 }
@@ -740,11 +744,19 @@ function renderQuotes(){
       +'<button class="rcpt" onclick="delQuote(&quot;'+q.id+'&quot;)">Delete</button></div>';
   }).join("") : '<p class="hint">No quotations yet. Your saved quotations will appear here.</p>';
 }
+function fmtDateLong(iso){
+  var parts=String(iso||"").split("-"); if(parts.length<3) return iso;
+  var y=+parts[0], m=+parts[1], d=+parts[2];
+  var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var suf="th"; if(d%10===1 && d!==11) suf="st"; else if(d%10===2 && d!==12) suf="nd"; else if(d%10===3 && d!==13) suf="rd";
+  return d+suf+" "+months[m-1]+", "+y;
+}
 function viewQuote(id){
   var q=loadQuotes().filter(function(x){ return x.id===id; })[0]; if(!q) return;
   var rows=q.items.map(function(i,ix){ return "<tr><td>"+(ix+1)+"</td><td>"+esc(i.name)+"</td><td class='num'>"+i.qty+"</td><td class='num'>"+money(i.price)+"</td><td class='num'>"+money(i.total)+"</td></tr>"; }).join("");
-  $("quoteOutput").innerHTML=lhWrap('<h3>QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
-    +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b><br>Date: '+esc(q.date)+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
+  var hasLh=!!getSettings().lh;
+  $("quoteOutput").innerHTML=lhWrap((hasLh? '<p class="lh-date">'+fmtDateLong(q.date)+'</p>' : '')+'<h3 class="'+(hasLh?'doc-title':'')+'">QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
+    +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b>'+(q.addr? '<br>'+esc(q.addr):'')+(hasLh? '' : '<br>Date: '+esc(q.date))+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
     +'<table class="rep" style="margin-top:12px"><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>'+rows
     +'<tr class="tot"><td colspan="4">Total</td><td class="num">'+money(q.total)+'</td></tr></table>'
     +(q.note? '<p style="margin-top:12px;font-size:13.5px">'+esc(q.note)+'</p>':'')
