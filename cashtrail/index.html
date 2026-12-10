@@ -111,7 +111,7 @@
     body{background:#fff} .topbar,main,footer,#quoteView,#reportView,#qSheet,#toast,#receiptModal{display:none!important}
     #printArea{display:block!important;color:#000;padding:0;margin:0;width:100%}
     #printArea .sheet{margin:26px 22px}
-    #printArea .lh-page{width:100%;height:99.5vh;max-height:99.5vh;border:none;border-radius:0;margin:0;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
+    #printArea .lh-page{width:100%;height:auto;max-height:127vw;border:none;border-radius:0;margin:0;overflow:hidden;page-break-inside:avoid;break-inside:avoid}
     #printArea h2{margin-bottom:4px} #printArea p{margin-bottom:10px;font-size:13px}
   }
 </style>
@@ -757,7 +757,7 @@ function viewQuote(id){
   var rows=q.items.map(function(i,ix){ return "<tr><td>"+(ix+1)+"</td><td>"+esc(i.name)+"</td><td class='num'>"+i.qty+"</td><td class='num'>"+money(i.price)+"</td><td class='num'>"+money(i.total)+"</td></tr>"; }).join("");
   var hasLh=!!getSettings().lh;
   $("quoteOutput").innerHTML=lhWrap((hasLh? '<p class="lh-date">'+fmtDateLong(q.date)+'</p>' : '')+'<h3 class="'+(hasLh?'doc-title':'')+'">QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
-    +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b>'+(q.addr? '<br>'+esc(q.addr):'')+(hasLh? '' : '<br>Date: '+esc(q.date))+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
+    +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b>'+(q.addr? '<br>'+esc(q.addr).split(',').map(function(x){return x.trim();}).filter(Boolean).join(',<br>'):'')+(hasLh? '' : '<br>Date: '+esc(q.date))+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
     +'<table class="rep" style="margin-top:12px"><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>'+rows
     +'<tr class="tot"><td colspan="4">Total</td><td class="num">'+money(q.total)+'</td></tr></table>'
     +(q.note? '<p style="margin-top:12px;font-size:13.5px">'+esc(q.note)+'</p>':'')
