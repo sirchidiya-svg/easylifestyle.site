@@ -182,6 +182,10 @@
       <div><label>Your account name</label><input id="qAcctName" placeholder="e.g. Your business name"></div>
     </div>
     <p class="hint">These payment details are remembered on this device and printed on every quotation, so the customer knows where to pay.</p>
+    <label>Your letterhead (optional)</label>
+    <input type="file" id="qLetterhead" accept="image/*" onchange="onLetterhead(event)">
+    <div id="lhPreview"></div>
+    <p class="hint">Upload your business letterhead once. Your quotation and your account statement will be pasted on it whenever you print.</p>
     <button class="btn" onclick="saveQuote()">Save quotation</button>
     <div class="saved" id="qSaved"></div>
     <div id="qList"></div>
@@ -512,7 +516,7 @@ function genStatement(){
     if(t.type==="in"){ bal+=t.amount; ti+=t.amount; } else { bal-=t.amount; to2+=t.amount; }
     return "<tr><td>"+esc(t.date)+"</td><td>"+esc(t.name)+(t.note?"<br><span style='color:var(--muted)'>"+esc(t.note)+"</span>":"")+"</td><td class='num'>"+(t.type==="out"? money(t.amount):"")+"</td><td class='num'>"+(t.type==="in"? money(t.amount):"")+"</td><td class='num'>"+money(bal)+"</td></tr>";
   }).join("");
-  $("reportOutput").innerHTML='<div class="sheet"><h3>Account Statement</h3><div class="sub">CashTrail &middot; '+f+' to '+to+' &middot; Generated '+new Date().toLocaleDateString("en-GB")+'</div>'
+  $("reportOutput").innerHTML='<div class="sheet">'+lhImgTag()+'<h3>Account Statement</h3><div class="sub">CashTrail &middot; '+f+' to '+to+' &middot; Generated '+new Date().toLocaleDateString("en-GB")+'</div>'
     +'<p style="font-size:14px;margin-bottom:10px">Opening balance: <b>'+money(opening)+'</b></p>'
     +'<table class="rep"><tr><th>Date</th><th>Details</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>'+body
     +'<tr class="tot"><td colspan="2">Totals for the period</td><td class="num">'+money(to2)+'</td><td class="num">'+money(ti)+'</td><td class="num">'+money(bal)+'</td></tr></table>'
@@ -557,6 +561,39 @@ function importJSON(ev){
 }
 
 /* ---------------- Quotations (preview feature) ---------------- */
+function getSettings(){ try{ return JSON.parse(localStorage.getItem("ct_settings")||"{}"); }catch(e){ return {}; } }
+function saveSettings(st){ localStorage.setItem("ct_settings",JSON.stringify(st)); }
+function lhImgTag(){
+  var st=getSettings();
+  return st.lh ? '<img src="'+st.lh+'" alt="Letterhead" style="width:100%;display:block;border-radius:10px;margin-bottom:14px">' : "";
+}
+function renderLhPreview(){
+  var st=getSettings(), box=$("lhPreview");
+  if(!box) return;
+  box.innerHTML = st.lh ? '<img src="'+st.lh+'" style="width:100%;max-width:340px;border-radius:10px;margin-top:10px;border:1px solid var(--line)"><br><button type="button" class="rbtn" style="margin-top:8px" onclick="removeLetterhead()">Remove letterhead</button>' : "";
+}
+function onLetterhead(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=1000, sc=Math.min(1, max/Math.max(img.width,img.height));
+      var cv=document.createElement("canvas"); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      var st=getSettings(); st.lh=cv.toDataURL("image/jpeg",0.88); saveSettings(st);
+      renderLhPreview();
+      showToast("Letterhead saved");
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function removeLetterhead(){
+  var st=getSettings(); delete st.lh; saveSettings(st);
+  $("qLetterhead").value="";
+  renderLhPreview();
+}
 function switchMode(m){
   $("txnPanel").style.display = m==="txn" ? "" : "none";
   $("quotePanel").style.display = m==="quote" ? "" : "none";
@@ -634,7 +671,7 @@ function saveQuote(){
   var items=quoteItems();
   if(!items.length){ alert("Add at least one item."); return; }
   var acct={bank:$("qBank").value.trim(), num:$("qAcctNum").value.trim(), name:$("qAcctName").value.trim()};
-  localStorage.setItem("ct_settings",JSON.stringify(acct));
+  var stNow=getSettings(); stNow.bank=acct.bank; stNow.num=acct.num; stNow.name=acct.name; saveSettings(stNow);
   var qs=loadQuotes();
   qs.push({id:"q"+Date.now(), name:name, date:$("qDate").value||new Date().toISOString().slice(0,10), valid:$("qValid").value, items:items, total:calcQuote(), note:$("qNote").value.trim(), status:"Draft", acct:acct});
   saveQuotes(qs);
@@ -665,7 +702,7 @@ function renderQuotes(){
 function viewQuote(id){
   var q=loadQuotes().filter(function(x){ return x.id===id; })[0]; if(!q) return;
   var rows=q.items.map(function(i,ix){ return "<tr><td>"+(ix+1)+"</td><td>"+esc(i.name)+"</td><td class='num'>"+i.qty+"</td><td class='num'>"+money(i.price)+"</td><td class='num'>"+money(i.total)+"</td></tr>"; }).join("");
-  $("quoteOutput").innerHTML='<div class="sheet"><h3>QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
+  $("quoteOutput").innerHTML='<div class="sheet">'+lhImgTag()+'<h3>QUOTATION</h3><div class="sub">Prepared with CashTrail</div>'
     +'<p style="font-size:14.5px;line-height:1.7">To: <b>'+esc(q.name)+'</b><br>Date: '+esc(q.date)+(q.valid? '<br>Valid until: '+esc(q.valid):'')+'<span class="qstat"><br>Status: '+esc(q.status)+'</span></p>'
     +'<table class="rep" style="margin-top:12px"><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>'+rows
     +'<tr class="tot"><td colspan="4">Total</td><td class="num">'+money(q.total)+'</td></tr></table>'
@@ -691,7 +728,8 @@ function printQuote(){
 /* init */
 $("fDate").value=new Date().toISOString().slice(0,10);
 $("qDate").value=new Date().toISOString().slice(0,10);
-try{ var st=JSON.parse(localStorage.getItem("ct_settings")||"{}"); if(st.bank) $("qBank").value=st.bank; if(st.num) $("qAcctNum").value=st.num; if(st.name) $("qAcctName").value=st.name; }catch(e){}
+try{ var st=getSettings(); if(st.bank) $("qBank").value=st.bank; if(st.num) $("qAcctNum").value=st.num; if(st.name) $("qAcctName").value=st.name; }catch(e){}
+renderLhPreview();
 renderPreviewItems();
 render(); renderQuotes();
 </script>
