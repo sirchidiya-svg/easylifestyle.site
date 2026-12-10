@@ -59,6 +59,14 @@
   .hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px}
   .saved{font-size:13px;color:var(--green-dark);font-weight:700;margin-top:10px;min-height:16px}
   .empty{color:var(--muted);text-align:center;padding:22px 10px;line-height:1.7}
+  #ctModal{position:fixed;inset:0;background:rgba(16,24,40,.45);align-items:center;justify-content:center;z-index:200;padding:22px}
+  .ctm-card{background:#fff;border-radius:20px;padding:24px 22px 18px;max-width:380px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.25);border-top:5px solid var(--green)}
+  .ctm-msg{font-size:16.5px;font-weight:600;line-height:1.55;color:var(--ink)}
+  .ctm-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  .ctm-btn{font-family:inherit;font-size:15px;font-weight:800;border-radius:12px;padding:11px 22px;cursor:pointer;border:1px solid var(--line)}
+  .ctm-cancel{background:#fff;color:var(--muted)}
+  .ctm-ok{background:var(--green);border-color:var(--green);color:#fff}
+  .ctm-ok.danger{background:var(--red);border-color:var(--red)}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:2px 18px 28px}
   footer a{color:var(--green-dark);text-decoration:none;font-weight:700}
   .rcpt{background:var(--green-soft);color:var(--green-dark);border:none;border-radius:8px;padding:5px 10px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;margin-top:4px}
@@ -114,7 +122,7 @@
     @page{margin:0}
     html,body{margin:0!important;padding:0!important}
     html:has(#printArea .lh-page),body:has(#printArea .lh-page){height:100%}
-    body{background:#fff} .topbar,main,footer,#quoteView,#reportView,#qSheet,#toast,#receiptModal{display:none!important}
+    body{background:#fff} .topbar,main,footer,#quoteView,#reportView,#qSheet,#toast,#receiptModal,#ctModal{display:none!important}
     #printArea{display:block!important;color:#000;padding:0;margin:0;width:100%}
     #printArea:has(.lh-page){height:100%}
     #printArea .sheet{margin:26px 22px}
@@ -392,23 +400,27 @@ function viewReceipt(id){
 function closeReceipt(){ $("receiptModal").style.display="none"; }
 function addTxn(){
   var name=$("fName").value.trim(), amt=parseFloat($("fAmount").value), date=$("fDate").value;
-  if(!name){ alert("Enter the person or business name."); return; }
-  if(!amt || amt<=0){ alert("Enter the amount."); return; }
-  if(!date){ alert("Pick the date."); return; }
+  if(!name){ ctAlert("Enter the person or business name."); return; }
+  if(!amt || amt<=0){ ctAlert("Enter the amount."); return; }
+  if(!date){ ctAlert("Pick the date."); return; }
   var t=load();
   var rec={id:"t"+Date.now(), type:txType, name:name, amount:amt, date:date, bank:$("fBank").value.trim(), acct:$("fAcct").value.trim(), note:$("fNote").value.trim(), receipt:pendingReceipt||""};
   t.push(rec);
   try{ saveAll(t); }
-  catch(e){ rec.receipt=""; try{ saveAll(t); alert("Saved, but the receipt picture was too big to keep on this device. The transaction itself is recorded."); }catch(e2){ alert("This device storage is full. Backup your data, then try again."); return; } }
+  catch(e){ rec.receipt=""; try{ saveAll(t); ctAlert("Saved, but the receipt picture was too big to keep on this device. The transaction itself is recorded."); }catch(e2){ ctAlert("This device storage is full. Backup your data, then try again."); return; } }
   $("fName").value=""; $("fAmount").value=""; $("fBank").value=""; $("fAcct").value=""; $("fNote").value="";
   pendingReceipt=""; $("fReceipt").value=""; $("receiptPreview").innerHTML=""; $("ocrMsg").textContent="";
   $("savedMsg").textContent="Saved: "+(txType==="in"?"received from ":"sent to ")+name+", "+money(amt)+".";
   render();
 }
 function delTxn(id){
-  if(!confirm("Delete this transaction? This cannot be undone.")) return;
-  saveAll(load().filter(function(x){ return x.id!==id; }));
-  render();
+  ctConfirm("Delete this transaction? This cannot be undone.").then(function(ok){
+    if(!ok) return;
+    var y=window.scrollY;
+    saveAll(load().filter(function(x){ return x.id!==id; }));
+    render();
+    window.scrollTo(0,y);
+  });
 }
 function txnRow(t){
   var ini=esc((t.name||"?").trim().charAt(0).toUpperCase());
@@ -543,7 +555,7 @@ function genStatement(){
 }
 function printReport(){
   var out=$("reportOutput").innerHTML;
-  if(!out){ alert("Generate a report first."); return; }
+  if(!out){ ctAlert("Generate a report first."); return; }
   $("printArea").innerHTML=out;
   window.print();
 }
@@ -573,8 +585,8 @@ function importJSON(ev){
       var data=JSON.parse(r.result);
       if(!Array.isArray(data)) throw new Error("bad file");
       saveAll(data); localStorage.removeItem("ct_sample");
-      alert("Backup restored: "+data.length+" transactions."); render();
-    }catch(e){ alert("That file could not be read as a CashTrail backup."); }
+      ctAlert("Backup restored: "+data.length+" transactions."); render();
+    }catch(e){ ctAlert("That file could not be read as a CashTrail backup."); }
   };
   r.readAsText(f);
 }
@@ -645,7 +657,23 @@ function removeLetterhead(){
   $("qLetterhead").value="";
   renderLhPreview();
 }
+
+function ctPopup(msg, isConfirm){
+  return new Promise(function(resolve){
+    $("ctmMsg").textContent=msg;
+    $("ctmCancel").style.display=isConfirm?"":"none";
+    $("ctmOk").className="ctm-btn ctm-ok"+(isConfirm?" danger":"");
+    $("ctmOk").textContent=isConfirm?"Delete":"OK";
+    $("ctModal").style.display="flex";
+    $("ctmOk").onclick=function(){ $("ctModal").style.display="none"; resolve(true); };
+    $("ctmCancel").onclick=function(){ $("ctModal").style.display="none"; resolve(false); };
+    $("ctModal").onclick=function(ev){ if(ev.target===this){ this.style.display="none"; resolve(false); } };
+  });
+}
+function ctAlert(msg){ return ctPopup(msg,false); }
+function ctConfirm(msg){ return ctPopup(msg,true); }
 function switchMode(m){
+  try{ localStorage.setItem("ct_mode", m); }catch(e){}
   $("txnPanel").style.display = m==="txn" ? "" : "none";
   $("quotePanel").style.display = m==="quote" ? "" : "none";
   $("tabTxn").className = "tabbtn" + (m==="txn" ? " active" : "");
@@ -666,8 +694,8 @@ function clearWorkingItem(){
 }
 function addItem(){
   var nm=$("qiName").value.trim(), q=parseFloat($("qiQty").value)||0, pr=parseFloat($("qiPrice").value)||0;
-  if(!nm){ alert("Type the item first, then tap + Add item."); return; }
-  if(q<=0 || pr<=0){ alert("Enter the quantity and the unit price."); return; }
+  if(!nm){ ctAlert("Type the item first, then tap + Add item."); return; }
+  if(q<=0 || pr<=0){ ctAlert("Enter the quantity and the unit price."); return; }
   var item={name:nm, qty:q, price:pr, total:q*pr};
   if(editingIndex>=0){ currentItems[editingIndex]=item; showToast("Item updated"); }
   else{ currentItems.push(item); showToast("Item added"); }
@@ -718,9 +746,9 @@ function calcQuote(){
 }
 function saveQuote(){
   var name=$("qName").value.trim();
-  if(!name){ alert("Enter the customer name."); return; }
+  if(!name){ ctAlert("Enter the customer name."); return; }
   var items=quoteItems();
-  if(!items.length){ alert("Add at least one item."); return; }
+  if(!items.length){ ctAlert("Add at least one item."); return; }
   var acct={bank:$("qBank").value.trim(), num:$("qAcctNum").value.trim(), name:$("qAcctName").value.trim()};
   var stNow=getSettings(); stNow.bank=acct.bank; stNow.num=acct.num; stNow.name=acct.name; saveSettings(stNow);
   var qs=loadQuotes();
@@ -731,12 +759,18 @@ function saveQuote(){
   renderQuotes();
 }
 function delQuote(id){
-  if(!confirm("Delete this quotation?")) return;
-  saveQuotes(loadQuotes().filter(function(q){ return q.id!==id; }));
-  renderQuotes();
+  ctConfirm("Delete this quotation?").then(function(ok){
+    if(!ok) return;
+    var y=window.scrollY;
+    saveQuotes(loadQuotes().filter(function(q){ return q.id!==id; }));
+    renderQuotes();
+    window.scrollTo(0,y);
+  });
 }
 function setQStatus(id, st){
+  var y=window.scrollY;
   var qs=loadQuotes(); qs.forEach(function(q){ if(q.id===id) q.status=st; }); saveQuotes(qs); renderQuotes();
+  window.scrollTo(0,y);
 }
 function renderQuotes(){
   var qs=loadQuotes().slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
@@ -786,6 +820,10 @@ function printQuote(){
 }
 
 /* init */
+["fName","fAmount","fBank","fAcct","fNote","searchBox","qName","qAddr","qValid","qNote","qiName","qiQty","qiPrice"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
+$("periodSel").value="all";
+currentItems=[]; editingIndex=-1;
+switchMode(localStorage.getItem("ct_mode")==="quote" ? "quote" : "txn");
 $("fDate").value=new Date().toISOString().slice(0,10);
 $("qDate").value=new Date().toISOString().slice(0,10);
 try{ var st=getSettings(); if(st.bank) $("qBank").value=st.bank; if(st.num) $("qAcctNum").value=st.num; if(st.name) $("qAcctName").value=st.name; }catch(e){}
@@ -793,5 +831,6 @@ renderLhPreview();
 renderPreviewItems();
 render(); renderQuotes();
 </script>
+<div id="ctModal" style="display:none"><div class="ctm-card"><div class="ctm-msg" id="ctmMsg"></div><div class="ctm-btns"><button type="button" id="ctmCancel" class="ctm-btn ctm-cancel">Cancel</button><button type="button" id="ctmOk" class="ctm-btn ctm-ok">OK</button></div></div></div>
 </body>
 </html>
