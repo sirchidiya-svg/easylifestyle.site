@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>PulseTape - Paper Trading Scanner</title>
+<style>
+:root{
+  --bg:#070b10; --panel:#0d141c; --panel2:#111c28; --line:#1d2c3d; --line2:#2a3f57;
+  --text:#e8f1f8; --muted:#8fa6ba; --dim:#5f768c;
+  --green:#22c98a; --green-dim:#0d2b21; --red:#f4536a; --red-dim:#33141c;
+  --amber:#f5b544; --amber-dim:#33270e; --blue:#4da3ff; --violet:#9d7bff;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px 48px}
+
+/* Banner */
+.banner{background:linear-gradient(90deg,#3a2a05,#57400a 55%,#3a2a05);border-bottom:1px solid #8a6a1c;
+  color:#ffd97a;text-align:center;padding:9px 14px;font-weight:700;letter-spacing:.04em;font-size:13.5px}
+.banner small{display:block;font-weight:500;color:#e8c97e;letter-spacing:0;font-size:12.5px;margin-top:1px}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(7,11,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0d2b21,#123f30);
+  border:1px solid #1f6b4d;display:grid;place-items:center;flex:none}
+.brand h1{font-size:19px;margin:0;letter-spacing:.01em}
+.brand p{margin:0;font-size:11.5px;color:var(--muted)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;padding:9px 11px;border-radius:9px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus{background:var(--panel2);color:var(--text)}
+
+/* Account strip */
+.account{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0 12px}
+@media(min-width:760px){.account{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat .label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.stat .value{font-size:22px;font-weight:750;margin-top:2px}
+.stat .sub{font-size:12.5px;color:var(--muted)}
+.pos{color:var(--green)} .neg{color:var(--red)} .warn{color:var(--amber)}
+
+/* Bot control bar */
+.botbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.botbar .grow{flex:1 1 240px;min-width:0}
+.botbar h2{margin:0 0 2px;font-size:16px}
+.botbar p{margin:0;color:var(--muted);font-size:13px}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;min-height:44px;cursor:pointer}
+.switch input{appearance:none;width:52px;height:30px;border-radius:999px;background:#26384c;position:relative;cursor:pointer;flex:none;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#c9d8e6;transition:left .15s}
+.switch input:checked{background:var(--green)}
+.switch input:checked::after{left:25px;background:#06231a}
+.killnote{display:none;width:100%;background:var(--red-dim);border:1px solid #6e2434;color:#ffb3c0;
+  border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600}
+.killnote.show{display:block}
+
+/* Source status */
+.sources{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px;font-size:12.5px;color:var(--muted)}
+.src{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:6px 11px;min-height:32px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+.dot.ok{background:var(--green)} .dot.bad{background:var(--red)} .dot.busy{background:var(--amber)}
+.sources .spacer{flex:1}
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;
+  font-weight:650;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:#3a5878}
+.btn.primary{background:var(--green);border-color:var(--green);color:#05231a}
+.btn.danger{background:var(--red-dim);border-color:#6e2434;color:#ffb3c0}
+.btn.small{min-height:38px;padding:6px 11px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Tabs and tools */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;padding:12px 2px 4px}
+.tab{flex:0 1 auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 15px;
+  font-weight:650;font-size:13.5px;color:var(--muted);min-height:42px}
+.tab[aria-selected="true"]{background:#123f30;border-color:#1f6b4d;color:#b9f4dd}
+.tools{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 14px}
+.tools .search{flex:1 1 260px;display:flex;gap:8px}
+input[type="text"],input[type="number"],select{background:#0a1119;border:1px solid var(--line2);
+  border-radius:10px;padding:10px 12px;min-height:44px;font-size:14.5px}
+input:focus,select:focus{outline:2px solid #1f6b4d;outline-offset:1px}
+.tools input[type="text"]{flex:1;min-width:0}
+
+/* Token cards */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.hot{border-color:#1f6b4d}
+.card-head{display:flex;gap:10px;align-items:flex-start}
+.avatar{width:40px;height:40px;border-radius:11px;background:var(--panel2);border:1px solid var(--line2);
+  display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--green);flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.card-head .names{min-width:0;flex:1}
+.card-head h3{margin:0;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-head .sym{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{flex:none;text-align:center;border-radius:11px;padding:5px 10px;border:1px solid var(--line2);background:#0a1119}
+.score b{font-size:18px;display:block;line-height:1.1}
+.score span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.score.hi{border-color:#1f6b4d;color:#7deec2}.score.mid{border-color:#8a6a1c;color:#ffd97a}.score.lo{border-color:#6e2434;color:#ffb3c0}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid var(--line2);color:var(--muted)}
+.badge.pump{color:#cdb8ff;border-color:#4a3a7a;background:#1b1430}
+.badge.dex{color:#a8d4ff;border-color:#2c4a6e;background:#0e1e30}
+.badge.cex{color:#ffe1a1;border-color:#6e5518;background:#2a2108}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;font-size:12.5px}
+.metrics .m .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.metrics .m .v{font-weight:650;margin-top:1px;word-break:break-word}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:11.5px;font-weight:650;border-radius:8px;padding:4px 8px;background:var(--amber-dim);color:#ffd97a;border:1px solid #5c4712}
+.flag.bad{background:var(--red-dim);color:#ffb3c0;border-color:#6e2434}
+.flag.good{background:var(--green-dim);color:#7deec2;border-color:#1f6b4d}
+details.why{border-top:1px solid var(--line);padding-top:8px}
+details.why summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--muted);min-height:36px;display:flex;align-items:center}
+.why-list{margin:4px 0 2px;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.why-list li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #16242f}
+.why-list li:last-child{border-bottom:0}
+.why-list b{color:var(--text);white-space:nowrap}
+.card-actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.card-actions .btn{flex:1;justify-content:center}
+.star{flex:0 0 44px !important;font-size:17px;color:var(--dim)}
+.star.on{color:var(--amber);border-color:#8a6a1c}
+.empty{background:var(--panel);border:1px dashed var(--line2);border-radius:var(--radius);
+  padding:28px 18px;text-align:center;color:var(--muted)}
+.empty b{color:var(--text);display:block;font-size:16px;margin-bottom:4px}
+
+/* Sections */
+section.block{margin-top:34px}
+section.block>h2{font-size:20px;margin:0 0 4px}
+section.block>.lede{color:var(--muted);margin:0 0 14px;font-size:13.5px;max-width:70ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.table-wrap{display:grid;gap:10px}
+.position{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.position-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.position-head h3{margin:0;font-size:15.5px}
+.position-head .pnl{margin-left:auto;font-weight:800;font-size:16px}
+.position .metrics{margin-top:10px}
+.position .card-actions{margin-top:12px}
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.log li{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid #13202e;font-size:13.5px;align-items:flex-start}
+.log li:last-child{border-bottom:0}
+.log time{color:var(--dim);font-size:12px;white-space:nowrap;padding-top:2px}
+.log .tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:3px 7px;margin-top:1px}
+.tag.buy{background:var(--green-dim);color:#7deec2}.tag.sell{background:#2a2108;color:#ffd97a}
+.tag.alert{background:#0e1e30;color:#a8d4ff}.tag.bot{background:#1b1430;color:#cdb8ff}
+.tag.risk{background:var(--red-dim);color:#ffb3c0}.tag.info{background:var(--panel2);color:var(--muted)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.stats-grid{grid-template-columns:repeat(5,1fr)}}
+.chart-box{margin-top:14px}
+.chart-box svg{width:100%;height:150px;display:block;background:#0a1119;border:1px solid var(--line);border-radius:12px}
+.two-col{display:grid;gap:14px}
+@media(min-width:900px){.two-col{grid-template-columns:1fr 1fr}}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr;gap:12px 18px}
+@media(min-width:680px){.settings-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1020px){.settings-grid{grid-template-columns:repeat(3,1fr)}}
+.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
+.field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.field input{width:100%}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.rules{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+.rules li{margin:7px 0}
+.rules b{color:var(--text)}
+footer{margin-top:40px;color:var(--dim);font-size:12.5px;text-align:center}
+
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(3,6,9,.78);z-index:60;display:none;place-items:end center;padding:14px}
+.modal-back.show{display:grid}
+@media(min-width:640px){.modal-back{place-items:center}}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:20px;width:100%;max-width:440px;
+  max-height:88vh;overflow:auto}
+.modal h3{margin:0 0 6px;font-size:18px}
+.modal p{color:var(--muted);font-size:13.5px;margin:6px 0}
+.modal .field{margin:12px 0}
+.modal .warnbox{display:none;background:var(--amber-dim);border:1px solid #5c4712;color:#ffd97a;
+  border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin:10px 0}
+.modal .warnbox.show{display:block}
+.modal .row{display:flex;gap:10px;margin-top:16px}
+.modal .row .btn{flex:1;justify-content:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#132635;border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:11px 16px;
+  font-size:13.5px;font-weight:600;z-index:70;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
+.toast.show{display:block}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="banner">PAPER TRADING - fake money, real prices
+  <small>No wallet connection. No real trades. Nothing here is a promise of profit.</small>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 17 L8 10 L12 13 L17 5 L21 8" stroke="#22c98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>PulseTape</h1>
+        <p>Scanner, alerts and paper bot</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#scanner">Scanner</a>
+      <a href="#positions">Positions</a>
+      <a href="#journal">Journal</a>
+      <a href="#axiom">Axiom</a>
+      <a href="#settings">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Account -->
+  <div class="account" aria-label="Paper account">
+    <div class="stat"><div class="label">Paper equity</div><div class="value mono" id="statEquity">$1,000.00</div><div class="sub" id="statEquitySub">cash plus open positions</div></div>
+    <div class="stat"><div class="label">Cash available</div><div class="value mono" id="statCash">$1,000.00</div><div class="sub" id="statCashSub">fake USD</div></div>
+    <div class="stat"><div class="label">Total paper PnL</div><div class="value mono" id="statPnl">$0.00</div><div class="sub" id="statPnlSub">against starting balance</div></div>
+    <div class="stat"><div class="label">Open positions</div><div class="value mono" id="statOpen">0</div><div class="sub" id="statOpenSub">max 5 in auto mode</div></div>
+  </div>
+
+  <!-- Bot control -->
+  <div class="botbar">
+    <div class="grow">
+      <h2>Auto paper mode</h2>
+      <p id="autoSummary">Off. The bot only enters on paper when a token scores 75 or more and passes every filter in Settings. It never touches real money.</p>
+    </div>
+    <label class="switch"><input type="checkbox" id="autoToggle" /> Auto paper</label>
+    <div class="killnote" id="killNote" role="alert"></div>
+  </div>
+
+  <!-- Sources -->
+  <div class="sources" aria-label="Data source status">
+    <span class="src"><span class="dot busy" id="dot-gecko"></span>Pump.fun / Solana new (GeckoTerminal)</span>
+    <span class="src"><span class="dot busy" id="dot-dex"></span>DexScreener</span>
+    <span class="src"><span class="dot busy" id="dot-bybit"></span>Bybit</span>
+    <span class="src"><span class="dot busy" id="dot-binance"></span>Binance</span>
+    <span class="spacer"></span>
+    <span id="lastUpdated">Not updated yet</span>
+    <button class="btn small" id="pauseBtn" type="button">Pause</button>
+    <button class="btn small" id="refreshBtn" type="button">Refresh now</button>
+    <button class="btn small" id="notifyBtn" type="button">Enable notifications</button>
+  </div>
+  <p id="sourceNote" style="color:var(--dim);font-size:12.5px;margin:6px 0 0"></p>
+
+  <!-- Scanner -->
+  <section class="block" id="scanner" style="margin-top:18px">
+    <h2>Scanner</h2>
+    <p class="lede">Live prices from public feeds. Every score shows its working, and anything a feed does not provide is shown as unknown, never invented. Holder and dev wallet concentration is not available from these free feeds, so it is never guessed.</p>
+    <div class="tabs" role="tablist" aria-label="Source filter">
+      <button class="tab" role="tab" data-tab="all" aria-selected="true" type="button">All</button>
+      <button class="tab" role="tab" data-tab="pump" aria-selected="false" type="button">Pump.fun / Solana new</button>
+      <button class="tab" role="tab" data-tab="dex" aria-selected="false" type="button">DexScreener</button>
+      <button class="tab" role="tab" data-tab="bybit" aria-selected="false" type="button">Bybit</button>
+      <button class="tab" role="tab" data-tab="binance" aria-selected="false" type="button">Binance movers</button>
+      <button class="tab" role="tab" data-tab="watch" aria-selected="false" type="button">Watchlist</button>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <input type="text" id="searchInput" placeholder="Search a name, or paste a contract address to analyse it" autocomplete="off" />
+        <button class="btn primary" id="searchBtn" type="button">Analyse</button>
+      </div>
+      <select id="sortSelect" aria-label="Sort tokens">
+        <option value="score">Sort: highest score</option>
+        <option value="new">Sort: newest first</option>
+        <option value="volume">Sort: 1h volume</option>
+        <option value="gainers">Sort: 1h gainers</option>
+        <option value="liquidity">Sort: liquidity</option>
+      </select>
+    </div>
+    <div id="analysisBox"></div>
+    <div class="grid" id="tokenGrid">
+      <div class="empty"><b>Loading live feeds</b>Pulling new Solana pools, DexScreener profiles and exchange movers.</div>
+    </div>
+  </section>
+
+  <!-- Positions -->
+  <section class="block" id="positions">
+    <h2>Paper positions</h2>
+    <p class="lede">Prices update on every refresh from the same source the token came from. Exit rules run automatically on manual and auto positions alike: stop loss, take profit ladder, then a trailing stop on what is left.</p>
+    <div class="table-wrap" id="positionList">
+      <div class="empty"><b>No open paper positions</b>Use Paper buy on any scanner card, or turn on auto paper mode.</div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="block" id="stats">
+    <h2>Performance</h2>
+    <p class="lede">Paper results only. A good paper run does not prove a strategy will work with real money, where slippage, fees and failed transactions are real.</p>
+    <div class="stats-grid">
+      <div class="stat"><div class="label">Closed trades</div><div class="value mono" id="statTrades">0</div></div>
+      <div class="stat"><div class="label">Win rate</div><div class="value mono" id="statWin">-</div></div>
+      <div class="stat"><div class="label">Best trade</div><div class="value mono" id="statBest">-</div></div>
+      <div class="stat"><div class="label">Worst trade</div><div class="value mono" id="statWorst">-</div></div>
+      <div class="stat"><div class="label">Realised PnL</div><div class="value mono" id="statRealised">$0.00</div></div>
+    </div>
+    <div class="chart-box">
+      <div class="label" style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px">Paper equity curve</div>
+      <div id="equityChart"></div>
+    </div>
+  </section>
+
+  <!-- Alerts and journal -->
+  <section class="block" id="journal">
+    <h2>Alerts and trade journal</h2>
+    <p class="lede">Every entry, exit, alert and bot decision is logged with its reason, so you can audit exactly why the bot did what it did.</p>
+    <div class="two-col">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px">Alerts feed</h3>
+        <ul class="log" id="alertList"><li><span style="color:var(--muted)">No alerts yet. High scores, volume spikes and stop or target hits will appear here.</span></li></ul>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px">Trade journal</h3>
+        <ul class="log" id="journalList"><li><span style="color:var(--muted)">Nothing logged yet.</span></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Axiom -->
+  <section class="block" id="axiom">
+    <h2>Axiom</h2>
+    <p class="lede">Axiom does not offer a public data feed this app can plug into, so PulseTape does not fake Axiom data. Open Axiom to scout, then paste any contract address you find there into the box below and it will be analysed here with live DexScreener data, score and risk flags included.</p>
+    <div class="panel">
+      <div class="form-row" style="margin-top:0">
+        <a class="btn" href="https://axiom.trade" target="_blank" rel="noopener">Open Axiom</a>
+        <a class="btn" href="https://axiom.trade/pulse" target="_blank" rel="noopener">Open Axiom Pulse</a>
+        <a class="btn" href="https://pump.fun" target="_blank" rel="noopener">Open Pump.fun</a>
+      </div>
+      <div class="tools" style="margin-bottom:0">
+        <div class="search">
+          <input type="text" id="axiomInput" placeholder="Paste a contract address from Axiom or Pump.fun" autocomplete="off" />
+          <button class="btn primary" id="axiomBtn" type="button">Analyse token</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section class="block" id="settings">
+    <h2>Settings and risk rules</h2>
+    <p class="lede">Saved on this device. These rules are the whole strategy: small position size, hard stop, staged take profit, and a daily loss kill switch that stops auto entries for the rest of the day.</p>
+    <div class="panel">
+      <div class="settings-grid" id="settingsGrid"></div>
+      <div class="form-row">
+        <button class="btn primary" id="saveSettingsBtn" type="button">Save settings</button>
+        <span id="settingsSaved" style="color:var(--muted);font-size:13px"></span>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 10px;font-size:15px">Paper account</h3>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="balanceInput">Set paper cash balance (USD)</label>
+          <input type="number" id="balanceInput" min="10" step="10" />
+          <small>Sets available fake cash and re-bases the PnL starting point to current equity.</small>
+        </div>
+      </div>
+      <div class="form-row">
+        <button class="btn" id="setBalanceBtn" type="button">Set balance</button>
+        <button class="btn danger" id="resetBtn" type="button">Reset paper account</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin:0 0 10px;font-size:15px">How the rules work</h3>
+      <ol class="rules">
+        <li><b>Entry (auto):</b> score at or above your threshold, liquidity at or above your minimum, market cap inside your range, and 1h move below your already-pumped limit. Unknown liquidity or market cap fails the filter.</li>
+        <li><b>Position size:</b> your set percent of paper equity per trade (default 2 percent), with a hard cap on open positions (default 5).</li>
+        <li><b>Stop loss:</b> the whole position closes at your stop (default minus 25 percent from entry) until the first take profit is hit.</li>
+        <li><b>Take profit ladder:</b> sell 50 percent of the original position at 2x, sell another 30 percent at 5x. The remaining 20 percent rides with a trailing stop (default 20 percent below the highest price seen).</li>
+        <li><b>Daily kill switch:</b> if paper equity falls by your daily limit (default 5 percent) from the start of the day, auto entries stop until tomorrow and the decision is logged.</li>
+        <li><b>Reality check:</b> paper fills use the quoted price with no slippage, fees or failed transactions. Real memecoin trading has all three, plus rugs and honeypots this scanner cannot detect. Treat a paper win as a reason to keep testing, not a reason to fund anything.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>PulseTape paper terminal. Fake money, real prices, saved only in this browser on this device.</footer>
+</main>
+
+<!-- Modal -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm</h3>
+    <div id="modalBody"></div>
+    <div class="row">
+      <button class="btn" id="modalCancel" type="button">Cancel</button>
+      <button class="btn primary" id="modalConfirm" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* PulseTape paper trading scanner. Fake money only. No wallet, no keys, no real trades. */
+var LS_KEY = "pulsetape_v1";
+var DEFAULT_SETTINGS = {
+  startBalance: 1000, scoreThreshold: 75, alertScore: 75,
+  minLiquidity: 10000, mcapMin: 20000, mcapMax: 5000000,
+  maxPumpPct1h: 150, maxPositions: 5, positionPct: 2,
+  stopLossPct: 25, tp1Mult: 2, tp1SellPct: 50,
+  tp2Mult: 5, tp2SellPct: 30, trailPct: 20,
+  dailyLossPct: 5, refreshSec: 45
+};
+var SETTING_FIELDS = [
+  ["scoreThreshold","Auto entry minimum score (0-100)","Bot enters on paper only at or above this score."],
+  ["alertScore","Alert score threshold (0-100)","Alert when a newly seen token scores at or above this."],
+  ["minLiquidity","Minimum liquidity for auto entry (USD)","Unknown liquidity always fails this filter."],
+  ["mcapMin","Minimum market cap for auto entry (USD)","Below this is usually too fragile to trust."],
+  ["mcapMax","Maximum market cap for auto entry (USD)","Above this the early move is usually gone."],
+  ["maxPumpPct1h","Max 1h pump for auto entry (percent)","Skip tokens that already ran harder than this in 1 hour."],
+  ["maxPositions","Max open positions (auto)","Hard cap. Manual buys can still be added by you."],
+  ["positionPct","Position size (percent of equity)","Default 2 percent. Small size is the survival rule."],
+  ["stopLossPct","Stop loss (percent below entry)","Whole position closes here until first take profit."],
+  ["tp1Mult","Take profit 1 (multiple of entry)","Default 2 means price doubles."],
+  ["tp1SellPct","Take profit 1 sell (percent of original)","Default sells half the original position."],
+  ["tp2Mult","Take profit 2 (multiple of entry)","Default 5 means price is five times entry."],
+  ["tp2SellPct","Take profit 2 sell (percent of original)","What remains rides the trailing stop."],
+  ["trailPct","Trailing stop (percent below peak)","Applies after the first take profit."],
+  ["dailyLossPct","Daily loss kill switch (percent)","Auto entries stop for the day past this loss."],
+  ["refreshSec","Auto refresh (seconds)","Minimum 20. Feeds have rate limits, so do not go too fast."],
+  ["startBalance","Starting paper balance on reset (USD)","Used when you reset the paper account."]
+];
+var MEME_SYMBOLS = ["DOGE","SHIB","PEPE","WIF","BONK","FLOKI","BOME","POPCAT","MEW","TURBO","NEIRO","PNUT","GOAT","MOODENG","SPX","FARTCOIN","TRUMP","MELANIA","PENGU","AI16Z","VIRTUAL","BRETT","MOG","PONKE","SLERF","MYRO","SAMO","WOJAK","CAT","DOGS","HMSTR","NOT","X","1000SATS","ORDI","SATS","RATS","MEME","PEOPLE","LUNC","USTC","BABYDOGE","ELON","KISHU","AKITA"];
+
+function defaultState(){
+  return {
+    cash: DEFAULT_SETTINGS.startBalance,
+    baseline: DEFAULT_SETTINGS.startBalance,
+    settings: Object.assign({}, DEFAULT_SETTINGS),
+    autoMode: false,
+    positions: [], closed: [], journal: [], alerts: [],
+    watchlist: [], equityHistory: [],
+    dayKey: todayKey(), dayStartEquity: DEFAULT_SETTINGS.startBalance,
+    killDay: "", seenAlertIds: []
+  };
+}
+function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+var state = loadState();
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var s = JSON.parse(raw);
+    var d = defaultState();
+    for(var k in d){ if(s[k]===undefined) s[k]=d[k]; }
+    s.settings = Object.assign({}, DEFAULT_SETTINGS, s.settings||{});
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function num(v){ var n=parseFloat(v); return isFinite(n)?n:null; }
+function fmtMoney(v){
+  if(v==null||!isFinite(v)) return "Unknown";
+  var a=Math.abs(v), sign=v<0?"-":"";
+  if(a>=1e9) return sign+"$"+(a/1e9).toFixed(2)+"B";
+  if(a>=1e6) return sign+"$"+(a/1e6).toFixed(2)+"M";
+  if(a>=1e4) return sign+"$"+(a/1e3).toFixed(1)+"k";
+  return sign+"$"+a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtPrice(v){
+  if(v==null||!isFinite(v)||v<=0) return "Unknown";
+  if(v>=100) return "$"+v.toLocaleString("en-US",{maximumFractionDigits:2});
+  if(v>=1) return "$"+v.toFixed(4);
+  if(v>=0.01) return "$"+v.toFixed(5);
+  var s=v.toFixed(12).replace(/0+$/,"").replace(/\.$/,"");
+  return "$"+s;
+}
+function fmtPct(v){
+  if(v==null||!isFinite(v)) return "Unknown";
+  return (v>0?"+":"")+v.toFixed(Math.abs(v)>=100?0:1)+"%";
+}
+function fmtAge(ts){
+  if(!ts) return "Unknown";
+  var mins=Math.max(0,(Date.now()-ts)/60000);
+  if(mins<1) return "under 1m";
+  if(mins<60) return Math.floor(mins)+"m";
+  if(mins<1440) return (mins/60).toFixed(1).replace(/\.0$/,"")+"h";
+  return (mins/1440).toFixed(1).replace(/\.0$/,"")+"d";
+}
+function fmtHeld(ts){
+  var mins=Math.max(0,(Date.now()-ts)/60000);
+  if(mins<60) return Math.floor(mins)+"m";
+  if(mins<1440) return Math.floor(mins/60)+"h "+Math.floor(mins%60)+"m";
+  return Math.floor(mins/1440)+"d "+Math.floor((mins%1440)/60)+"h";
+}
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function timeStr(ts){
+  var d=new Date(ts);
+  return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" "+
+         d.toLocaleDateString([], {day:"numeric",month:"short"});
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.className="toast show";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.className="toast"; },3600);
+}
+function notify(title, body){
+  try{
+    if("Notification" in window && Notification.permission==="granted"){
+      new Notification(title,{body:body});
+    }
+  }catch(e){}
+}
+
+/* ---------- scoring (transparent) ---------- */
+function scoreToken(t){
+  var parts=[], flags=[];
+  // Liquidity depth, 25 pts, log scale from $1k to $1M
+  var liqPts;
+  if(t.liquidity!=null){
+    liqPts = clamp((Math.log10(Math.max(t.liquidity,1))-3)/3,0,1)*25;
+    parts.push(["Liquidity depth "+fmtMoney(t.liquidity), liqPts, 25]);
+    if(t.liquidity<5000) flags.push(["bad","Very low liquidity "+fmtMoney(t.liquidity)]);
+    else if(t.liquidity<10000) flags.push(["warn","Low liquidity "+fmtMoney(t.liquidity)]);
+  } else if(t.turnover24!=null){
+    liqPts = clamp((Math.log10(Math.max(t.turnover24,1))-5)/4,0,1)*25;
+    parts.push(["Depth proxy: 24h turnover "+fmtMoney(t.turnover24)+" (exchange, no pool liquidity)", liqPts, 25]);
+  } else {
+    liqPts = 0;
+    parts.push(["Liquidity unknown from feed", 0, 25]);
+    flags.push(["bad","Liquidity unknown"]);
+  }
+  // Volume, 20 pts, 1h volume log scale $100 to $1M
+  var volBasis=null, volLabel="";
+  if(t.vol1!=null){ volBasis=t.vol1; volLabel="1h volume "+fmtMoney(t.vol1); }
+  else if(t.vol24!=null){ volBasis=t.vol24/24; volLabel="Hourly volume est. from 24h "+fmtMoney(t.vol24); }
+  var volPts=0;
+  if(volBasis!=null){
+    volPts = clamp((Math.log10(Math.max(volBasis,1))-2)/4,0,1)*20;
+    if(t.vol1!=null && t.vol1<1000) flags.push(["warn","Low 1h volume "+fmtMoney(t.vol1)]);
+  } else volLabel="Volume unknown from feed";
+  parts.push([volLabel, volPts, 20]);
+  // Buy pressure, 20 pts
+  var buys = t.buys1!=null?t.buys1:t.buys5;
+  var sells = t.sells1!=null?t.sells1:t.sells5;
+  var bpPts;
+  if(buys!=null && sells!=null && (buys+sells)>0){
+    var ratio = buys/(buys+sells);
+    bpPts = ratio*20;
+    parts.push(["Buy pressure "+buys+" buys / "+sells+" sells ("+Math.round(ratio*100)+"% buys)", bpPts, 20]);
+    if(ratio<0.35) flags.push(["bad","Sell pressure: only "+Math.round(ratio*100)+"% buys"]);
+    else if(ratio>=0.6) flags.push(["good","Buy pressure "+Math.round(ratio*100)+"%"]);
+  } else {
+    bpPts = 10;
+    parts.push(["Buy/sell counts not provided by this feed, neutral half points", 10, 20]);
+  }
+  // Age, 10 pts. Sweet spot 10 minutes to 6 hours for new launches.
+  var agePts;
+  if(t.createdAt){
+    var mins=(Date.now()-t.createdAt)/60000;
+    if(mins<2){ agePts=3; flags.push(["warn","Brand new, under 2 minutes old"]); }
+    else if(mins<10){ agePts=7; }
+    else if(mins<=360){ agePts=10; }
+    else if(mins<=1440){ agePts=8; }
+    else agePts=6;
+    parts.push(["Age "+fmtAge(t.createdAt), agePts, 10]);
+  } else {
+    agePts=5;
+    parts.push(["Age unknown from feed, neutral half points", 5, 10]);
+  }
+  // Market cap range, 10 pts
+  var mc = t.mcap!=null?t.mcap:t.fdv;
+  var mcPts;
+  if(mc!=null){
+    if(mc>=20000 && mc<=2000000) mcPts=10;
+    else if(mc<20000) mcPts=clamp(mc/20000,0,1)*7;
+    else mcPts=clamp(10-(Math.log10(mc/2000000))*5,2,10);
+    parts.push([(t.mcap!=null?"Market cap ":"FDV ")+fmtMoney(mc), mcPts, 10]);
+    if(mc<20000) flags.push(["warn","Tiny market cap "+fmtMoney(mc)]);
+  } else {
+    mcPts=5;
+    parts.push(["Market cap unknown from feed, neutral half points", 5, 10]);
+    flags.push(["warn","Market cap unknown"]);
+  }
+  // Momentum, 15 pts. Rewards a healthy 1h rise, punishes dumps and vertical pumps.
+  var ch = t.ch1!=null?t.ch1:(t.ch24!=null?t.ch24/6:null);
+  var momPts;
+  if(ch!=null){
+    if(ch<=-30) momPts=0;
+    else if(ch<0) momPts=4+ (ch+30)/30*4;
+    else if(ch<=80) momPts=8+ (ch/80)*7;
+    else if(ch<=200) momPts=15-((ch-80)/120)*6;
+    else momPts=clamp(9-((ch-200)/300)*9,0,9);
+    parts.push([(t.ch1!=null?"1h momentum ":"Momentum from 24h move ")+fmtPct(t.ch1!=null?t.ch1:t.ch24), momPts, 15]);
+  } else {
+    momPts=5;
+    parts.push(["Price change unknown from feed, neutral points", 5, 15]);
+  }
+  if(t.ch1!=null && t.ch1>200) flags.push(["bad","Extreme pump already: "+fmtPct(t.ch1)+" in 1h"]);
+  else if(t.ch1!=null && t.ch1>100) flags.push(["warn","Already pumped "+fmtPct(t.ch1)+" in 1h"]);
+  if(t.ch24!=null && t.ch24>500) flags.push(["bad","Up "+fmtPct(t.ch24)+" in 24h, late entry risk"]);
+  if(t.ch1!=null && t.ch1<-40) flags.push(["bad","Dumping: "+fmtPct(t.ch1)+" in 1h"]);
+  var total = Math.round(parts.reduce(function(a,p){return a+p[1];},0));
+  return { score: clamp(total,0,100), parts: parts, flags: flags };
+}
+function enrich(t){
+  var s=scoreToken(t);
+  t.score=s.score; t.scoreParts=s.parts; t.flags=s.flags;
+  return t;
+}
+
+/* ---------- token model + fetchers ---------- */
+var tokensById = {};       // id -> token (current scan)
+var prevVol5 = {};         // id -> last 5m volume, for spike alerts
+var sourceStatus = { gecko:"busy", dex:"busy", bybit:"busy", binance:"busy" };
+var sourceNotes = {};
+var activeTab = "all";
+var paused = false;
+var refreshTimer = null;
+var refreshing = false;
+
+function fetchJson(url, timeoutMs){
+  return new Promise(function(resolve,reject){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); reject(new Error("timeout")); }, timeoutMs||15000);
+    fetch(url, ctrl?{signal:ctrl.signal}:{})
+      .then(function(r){
+        clearTimeout(timer);
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        return r.json();
+      })
+      .then(resolve)
+      .catch(function(e){ clearTimeout(timer); reject(e); });
+  });
+}
+function dexPairToToken(p, sourceLabel){
+  var bt=p.baseToken||{};
+  var isPump = (p.dexId==="pumpfun"||p.dexId==="pump-fun") ||
+    (p.chainId==="solana" && /pump$/i.test(bt.address||""));
+  return enrich({
+    id: (p.chainId||"?")+":"+(bt.address||p.pairAddress||""),
+    name: bt.name||"Unknown token", symbol: bt.symbol||"?",
+    source: "dex", sourceLabel: sourceLabel||"DexScreener",
+    chain: p.chainId||"unknown", address: bt.address||"", pairAddress: p.pairAddress||"",
+    dexId: p.dexId||"", isPump: isPump,
+    price: num(p.priceUsd),
+    mcap: num(p.marketCap), fdv: num(p.fdv),
+    liquidity: p.liquidity?num(p.liquidity.usd):null,
+    vol5: p.volume?num(p.volume.m5):null,
+    vol1: p.volume?num(p.volume.h1):null,
+    vol24: p.volume?num(p.volume.h24):null,
+    buys5: p.txns&&p.txns.m5?p.txns.m5.buys:null,
+    sells5: p.txns&&p.txns.m5?p.txns.m5.sells:null,
+    buys1: p.txns&&p.txns.h1?p.txns.h1.buys:null,
+    sells1: p.txns&&p.txns.h1?p.txns.h1.sells:null,
+    ch5: p.priceChange?num(p.priceChange.m5):null,
+    ch1: p.priceChange?num(p.priceChange.h1):null,
+    ch24: p.priceChange?num(p.priceChange.h24):null,
+    createdAt: p.pairCreatedAt||null,
+    url: p.url||"", icon: (p.info&&p.info.imageUrl)||"",
+    turnover24: null, cexSymbol: ""
+  });
+}
+function fetchGecko(){
+  var pages=[1,2];
+  var jobs=pages.map(function(pg){
+    return fetchJson("https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page="+pg+"&include=base_token,dex")
+      .catch(function(){ return null; });
+  });
+  return Promise.all(jobs).then(function(results){
+    var out=[], ok=false;
+    results.forEach(function(d){
+      if(!d||!d.data) return;
+      ok=true;
+      var inc={};
+      (d.included||[]).forEach(function(i){ inc[i.id]=i; });
+      d.data.forEach(function(pool){
+        var a=pool.attributes||{};
+        var rel=pool.relationships||{};
+        var btId=rel.base_token&&rel.base_token.data?rel.base_token.data.id:"";
+        var dexId=rel.dex&&rel.dex.data?rel.dex.data.id:"";
+        var bt=inc[btId]&&inc[btId].attributes?inc[btId].attributes:{};
+        var address=bt.address||btId.replace(/^solana_/,"");
+        var isPump = dexId==="pump-fun" || /pump$/i.test(address||"");
+        var tx=a.transactions||{}, vol=a.volume_usd||{}, pc=a.price_change_percentage||{};
+        out.push(enrich({
+          id:"solana:"+address,
+          name: bt.name||(a.name||"Unknown token").split(" / ")[0],
+          symbol: bt.symbol||"?",
+          source:"gecko",
+          sourceLabel: isPump?"Pump.fun via GeckoTerminal":"Solana new via GeckoTerminal",
+          chain:"solana", address:address, pairAddress:a.address||"",
+          dexId:dexId, isPump:isPump,
+          price:num(a.base_token_price_usd),
+          mcap:num(a.market_cap_usd), fdv:num(a.fdv_usd),
+          liquidity:num(a.reserve_in_usd),
+          vol5:num(vol.m5), vol1:num(vol.h1), vol24:num(vol.h24),
+          buys5:tx.m5?tx.m5.buys:null, sells5:tx.m5?tx.m5.sells:null,
+          buys1:tx.h1?tx.h1.buys:null, sells1:tx.h1?tx.h1.sells:null,
+          ch5:num(pc.m5), ch1:num(pc.h1), ch24:num(pc.h24),
+          createdAt:a.pool_created_at?Date.parse(a.pool_created_at):null,
+          url:"https://www.geckoterminal.com/solana/pools/"+(a.address||""),
+          icon:bt.image_url||"", turnover24:null, cexSymbol:""
+        }));
+      });
+    });
+    if(!ok) throw new Error("GeckoTerminal unreachable");
+    return out;
+  });
+}
+function fetchDexProfiles(){
+  return Promise.all([
+    fetchJson("https://api.dexscreener.com/token-profiles/latest/v1").catch(function(){return null;}),
+    fetchJson("https://api.dexscreener.com/token-boosts/latest/v1").catch(function(){return null;})
+  ]).then(function(res){
+    var byChain={};
+    res.forEach(function(list){
+      if(!Array.isArray(list)) return;
+      list.forEach(function(item){
+        if(!item.chainId||!item.tokenAddress) return;
+        if(!byChain[item.chainId]) byChain[item.chainId]={};
+        byChain[item.chainId][item.tokenAddress]=true;
+      });
+    });
+    var chains=Object.keys(byChain);
+    if(!chains.length) throw new Error("DexScreener profiles unreachable");
+    // Solana first, then the rest, capped to keep the phone fast.
+    chains.sort(function(a,b){ return (a==="solana"?-1:0)-(b==="solana"?-1:0); });
+    var jobs=[];
+    var budget=42;
+    chains.forEach(function(chain){
+      var addrs=Object.keys(byChain[chain]).slice(0, Math.min(30,budget));
+      budget-=addrs.length;
+      if(!addrs.length) return;
+      jobs.push(
+        fetchJson("https://api.dexscreener.com/tokens/v1/"+encodeURIComponent(chain)+"/"+addrs.join(","))
+          .then(function(pairs){
+            if(!Array.isArray(pairs)) return [];
+            // Keep the deepest pair per token.
+            var best={};
+            pairs.forEach(function(p){
+              var key=p.baseToken?p.baseToken.address:"";
+              var liq=p.liquidity&&p.liquidity.usd?p.liquidity.usd:0;
+              if(!best[key]||liq>best[key].liq) best[key]={p:p,liq:liq};
+            });
+            return Object.keys(best).map(function(k){ return dexPairToToken(best[k].p,"DexScreener"); });
+          })
+          .catch(function(){ return []; })
+      );
+    });
+    return Promise.all(jobs).then(function(groups){
+      var out=[];
+      groups.forEach(function(g){ out=out.concat(g); });
+      if(!out.length) throw new Error("DexScreener pair data unreachable");
+      return out;
+    });
+  });
+}
+function fetchBinance(){
+  return fetchJson("https://data-api.binance.vision/api/v3/ticker/24hr",20000).then(function(list){
+    if(!Array.isArray(list)) throw new Error("Bad Binance response");
+    var rows=list.filter(function(r){
+      return /USDT$/.test(r.symbol) && !/(UP|DOWN|BULL|BEAR)USDT$/.test(r.symbol) &&
+        num(r.quoteVolume)>500000 && num(r.lastPrice)>0;
+    });
+    rows.forEach(function(r){
+      var base=r.symbol.replace(/USDT$/,"");
+      r._base=base;
+      r._meme=MEME_SYMBOLS.indexOf(base)>=0;
+      r._rank=Math.abs(num(r.priceChangePercent)||0) + (r._meme?25:0) +
+        clamp(Math.log10(num(r.quoteVolume)||1)-6,0,4)*4;
+    });
+    rows.sort(function(a,b){ return b._rank-a._rank; });
+    return rows.slice(0,30).map(function(r){
+      return enrich({
+        id:"binance:"+r.symbol,
+        name:r._base, symbol:r._base,
+        source:"binance", sourceLabel:r._meme?"Binance meme mover":"Binance mover",
+        chain:"binance", address:"", pairAddress:"",
+        dexId:"", isPump:false,
+        price:num(r.lastPrice), mcap:null, fdv:null, liquidity:null,
+        vol5:null, vol1:null, vol24:num(r.quoteVolume),
+        buys5:null, sells5:null, buys1:null, sells1:null,
+        ch5:null, ch1:null, ch24:num(r.priceChangePercent),
+        createdAt:null,
+        url:"https://www.binance.com/en/trade/"+r._base+"_USDT",
+        icon:"", turnover24:num(r.quoteVolume), cexSymbol:r.symbol
+      });
+    });
+  });
+}
+function fetchBybit(){
+  var jobs=["spot","linear"].map(function(cat){
+    return fetchJson("https://api.bybit.com/v5/market/tickers?category="+cat,15000)
+      .then(function(d){ return {cat:cat,d:d}; })
+      .catch(function(){ return null; });
+  });
+  return Promise.all(jobs).then(function(results){
+    var out=[];
+    results.forEach(function(res){
+      if(!res||!res.d||!res.d.result||!Array.isArray(res.d.result.list)) return;
+      var rows=res.d.result.list.filter(function(r){
+        return /USDT$/.test(r.symbol) && num(r.turnover24h)>500000 && num(r.lastPrice)>0;
+      });
+      rows.forEach(function(r){
+        var base=r.symbol.replace(/USDT$/,"");
+        r._base=base;
+        r._meme=MEME_SYMBOLS.indexOf(base)>=0;
+        r._rank=Math.abs((num(r.price24hPcnt)||0)*100)+(r._meme?25:0);
+      });
+      rows.sort(function(a,b){ return b._rank-a._rank; });
+      rows.slice(0,20).forEach(function(r){
+        out.push(enrich({
+          id:"bybit:"+res.cat+":"+r.symbol,
+          name:r._base, symbol:r._base,
+          source:"bybit", sourceLabel:"Bybit "+(res.cat==="linear"?"perpetual":"spot")+(r._meme?" meme":""),
+          chain:"bybit", address:"", pairAddress:"",
+          dexId:"", isPump:false,
+          price:num(r.lastPrice), mcap:null, fdv:null, liquidity:null,
+          vol5:null, vol1:null, vol24:num(r.turnover24h),
+          buys5:null, sells5:null, buys1:null, sells1:null,
+          ch5:null, ch1:null, ch24:(num(r.price24hPcnt)!=null?num(r.price24hPcnt)*100:null),
+          createdAt:null,
+          url:"https://www.bybit.com/trade/usdt/"+r.symbol,
+          icon:"", turnover24:num(r.turnover24h), cexSymbol:r.symbol, bybitCategory:res.cat
+        }));
+      });
+    });
+    if(!out.length) throw new Error("Bybit unreachable from this network (often a regional block). It may work on your phone connection.");
+    return out;
+  });
+}
+function mergeTokens(groups){
+  var map={};
+  groups.forEach(function(list){
+    list.forEach(function(t){
+      var existing=map[t.id];
+      if(!existing){ map[t.id]=t; return; }
+      // Merge duplicates across feeds, preferring known values and the Pump.fun label.
+      var keep = (existing.liquidity||0) >= (t.liquidity||0) ? existing : t;
+      var other = keep===existing ? t : existing;
+      ["price","mcap","fdv","liquidity","vol5","vol1","vol24","buys5","sells5","buys1","sells1","ch5","ch1","ch24","createdAt","icon"].forEach(function(k){
+        if(keep[k]==null||keep[k]==="") keep[k]=other[k];
+      });
+      if(other.isPump && !keep.isPump){ keep.isPump=true; }
+      if(keep.isPump && keep.sourceLabel.indexOf("Pump.fun")<0){
+        keep.sourceLabel="Pump.fun via "+(keep.source==="gecko"?"GeckoTerminal":"DexScreener");
+      }
+      keep.sources=[existing.source,t.source];
+      map[t.id]=enrich(keep);
+    });
+  });
+  return map;
+}
+
+/* ---------- journal, alerts, account ---------- */
+function logJournal(tag, text){
+  state.journal.unshift({t:Date.now(), tag:tag, text:text});
+  if(state.journal.length>300) state.journal.length=300;
+}
+function pushAlert(text, alsoNotify){
+  state.alerts.unshift({t:Date.now(), text:text});
+  if(state.alerts.length>120) state.alerts.length=120;
+  logJournal("alert", text);
+  if(alsoNotify) notify("PulseTape paper alert", text);
+}
+function equity(){
+  var v=state.cash;
+  state.positions.forEach(function(p){ v += p.qty*(p.lastPrice||p.entryPrice); });
+  return v;
+}
+function rollDayIfNeeded(){
+  var k=todayKey();
+  if(state.dayKey!==k){
+    state.dayKey=k;
+    state.dayStartEquity=equity();
+    if(state.killDay && state.killDay!==k) state.killDay="";
+    logJournal("info","New day. Daily loss baseline set at "+fmtMoney(state.dayStartEquity)+".");
+  }
+}
+function checkKillSwitch(){
+  rollDayIfNeeded();
+  if(state.killDay===state.dayKey) return true;
+  var limit=state.dayStartEquity*(1-state.settings.dailyLossPct/100);
+  if(equity()<=limit && state.dayStartEquity>0){
+    state.killDay=state.dayKey;
+    var msg="Daily loss kill switch hit: paper equity "+fmtMoney(equity())+
+      " is down "+state.settings.dailyLossPct+"% or more from today's start "+
+      fmtMoney(state.dayStartEquity)+". Auto entries stopped until tomorrow.";
+    pushAlert(msg,true);
+    return true;
+  }
+  return false;
+}
+function recordEquityPoint(){
+  var eq=equity();
+  var last=state.equityHistory[state.equityHistory.length-1];
+  if(!last || Math.abs(last.v-eq)>0.005 || Date.now()-last.t>5*60000){
+    state.equityHistory.push({t:Date.now(), v:eq});
+    if(state.equityHistory.length>600) state.equityHistory.splice(0,state.equityHistory.length-600);
+  }
+}
+
+/* ---------- paper trading ---------- */
+function openPosition(token, amountUsd, auto, reason){
+  if(!(amountUsd>0) || !(token.price>0)) return null;
+  if(amountUsd>state.cash) amountUsd=state.cash;
+  if(amountUsd<1) return null;
+  state.cash-=amountUsd;
+  var qty=amountUsd/token.price;
+  var pos={
+    id:"pos"+Date.now()+Math.floor(Math.random()*9999),
+    tokenId:token.id, name:token.name, symbol:token.symbol,
+    source:token.source, sourceLabel:token.sourceLabel,
+    chain:token.chain, address:token.address||"",
+    cexSymbol:token.cexSymbol||"", bybitCategory:token.bybitCategory||"",
+    entryPrice:token.price, lastPrice:token.price, peakPrice:token.price,
+    qty:qty, initialQty:qty, invested:amountUsd,
+    costLeft:amountUsd, realised:0,
+    openedAt:Date.now(), auto:!!auto,
+    tp1Done:false, tp2Done:false, stale:false,
+    entryScore:token.score
+  };
+  state.positions.push(pos);
+  logJournal("buy",(auto?"AUTO paper buy ":"Manual paper buy ")+fmtMoney(amountUsd)+" of "+
+    token.symbol+" ("+token.name+") at "+fmtPrice(token.price)+". Score "+token.score+"/100. "+(reason||""));
+  recordEquityPoint();
+  return pos;
+}
+function sellPortion(pos, fractionOfInitial, price, reason, tag){
+  var sellQty=Math.min(pos.qty, pos.initialQty*fractionOfInitial);
+  if(sellQty<=0) return 0;
+  var proceeds=sellQty*price;
+  var costPart=pos.costLeft*(sellQty/pos.qty);
+  var pnl=proceeds-costPart;
+  state.cash+=proceeds;
+  pos.qty-=sellQty;
+  pos.costLeft-=costPart;
+  pos.realised+=pnl;
+  logJournal(tag||"sell","Paper sell "+fmtMoney(proceeds)+" of "+pos.symbol+" at "+fmtPrice(price)+
+    " ("+(pnl>=0?"+":"")+fmtMoney(pnl)+" realised). "+reason);
+  return pnl;
+}
+function closePosition(pos, price, reason, tag){
+  if(pos.qty>0){
+    var proceeds=pos.qty*price;
+    var pnl=proceeds-pos.costLeft;
+    state.cash+=proceeds;
+    pos.realised+=pnl;
+    pos.qty=0; pos.costLeft=0;
+    logJournal(tag||"sell","Closed paper position "+pos.symbol+" at "+fmtPrice(price)+
+      " for "+fmtMoney(proceeds)+". "+reason);
+  }
+  var totalPnl=pos.realised;
+  state.closed.unshift({
+    symbol:pos.symbol, name:pos.name, pnl:totalPnl, invested:pos.invested,
+    openedAt:pos.openedAt, closedAt:Date.now(), auto:pos.auto, reason:reason
+  });
+  if(state.closed.length>200) state.closed.length=200;
+  state.positions=state.positions.filter(function(p){ return p.id!==pos.id; });
+  recordEquityPoint();
+  return totalPnl;
+}
+function runExitRules(){
+  var s=state.settings;
+  var snapshot=state.positions.slice();
+  snapshot.forEach(function(pos){
+    var price=pos.lastPrice;
+    if(!(price>0)) return;
+    if(price>pos.peakPrice) pos.peakPrice=price;
+    var mult=price/pos.entryPrice;
+    // Stop loss, only until first take profit locks in gains.
+    if(!pos.tp1Done && price<=pos.entryPrice*(1-s.stopLossPct/100)){
+      var pnl=closePosition(pos,price,"Stop loss hit at "+fmtPct((mult-1)*100)+" from entry (limit minus "+s.stopLossPct+"%).","risk");
+      pushAlert("Stop loss: "+pos.symbol+" closed on paper, total "+fmtMoney(pnl)+".",true);
+      return;
+    }
+    // Take profit ladder.
+    if(!pos.tp1Done && mult>=s.tp1Mult){
+      pos.tp1Done=true;
+      sellPortion(pos,s.tp1SellPct/100,price,
+        "Take profit 1: "+mult.toFixed(2)+"x entry, sold "+s.tp1SellPct+"% of the original position. Trailing stop now active.");
+      pushAlert("Take profit 1: "+pos.symbol+" hit "+mult.toFixed(2)+"x, sold "+s.tp1SellPct+"% on paper.",true);
+    }
+    if(pos.tp1Done && !pos.tp2Done && mult>=s.tp2Mult){
+      pos.tp2Done=true;
+      sellPortion(pos,s.tp2SellPct/100,price,
+        "Take profit 2: "+mult.toFixed(2)+"x entry, sold another "+s.tp2SellPct+"% of the original position.");
+      pushAlert("Take profit 2: "+pos.symbol+" hit "+mult.toFixed(2)+"x, sold another "+s.tp2SellPct+"% on paper.",true);
+    }
+    // Trailing stop on the remainder after TP1.
+    if(pos.tp1Done && pos.qty>0){
+      var trailLevel=pos.peakPrice*(1-s.trailPct/100);
+      if(price<=trailLevel){
+        var pnl2=closePosition(pos,price,"Trailing stop hit: price fell "+s.trailPct+
+          "% from its peak of "+fmtPrice(pos.peakPrice)+". Final multiple "+mult.toFixed(2)+"x.","sell");
+        pushAlert("Trailing stop: "+pos.symbol+" remainder closed on paper, total "+fmtMoney(pnl2)+".",true);
+        return;
+      }
+    }
+    if(pos.qty<=0.0000000001){
+      closePosition(pos,price,"Position fully sold through the take profit ladder.","sell");
+    }
+  });
+}
+function autoScan(tokens){
+  if(!state.autoMode) return;
+  var s=state.settings;
+  if(checkKillSwitch()){
+    return;
+  }
+  if(state.positions.length>=s.maxPositions){
+    logBotDecision("Auto scan: max open positions ("+s.maxPositions+") reached, no new entries.");
+    return;
+  }
+  var openIds={};
+  state.positions.forEach(function(p){ openIds[p.tokenId]=true; });
+  var sorted=tokens.slice().sort(function(a,b){ return b.score-a.score; });
+  var entered=0, bestSkip=null;
+  for(var i=0;i<sorted.length;i++){
+    if(state.positions.length>=s.maxPositions) break;
+    var t=sorted[i];
+    var fail=autoFilterFail(t,openIds);
+    if(fail){
+      if(!bestSkip && t.score>=s.scoreThreshold-10) bestSkip=t.symbol+" score "+t.score+": "+fail;
+      continue;
+    }
+    var size=equity()*s.positionPct/100;
+    if(size>state.cash) size=state.cash;
+    if(size<5){ bestSkip="not enough paper cash for a position"; break; }
+    var pos=openPosition(t,size,true,
+      "Auto filters passed: liquidity "+fmtMoney(t.liquidity)+", market cap "+
+      fmtMoney(t.mcap!=null?t.mcap:t.fdv)+", 1h move "+fmtPct(t.ch1)+".");
+    if(pos){
+      entered++;
+      openIds[t.id]=true;
+      pushAlert("Auto paper entry: "+fmtMoney(size)+" of "+t.symbol+" at score "+t.score+"/100.",true);
+    }
+  }
+  if(!entered){
+    logBotDecision("Auto scan: no token passed every filter."+(bestSkip?" Closest: "+bestSkip+".":""));
+  }
+}
+var lastBotLog="";
+function logBotDecision(text){
+  // Avoid flooding the journal with the same scan result every refresh.
+  if(text===lastBotLog) return;
+  lastBotLog=text;
+  logJournal("bot",text);
+}
+function autoFilterFail(t, openIds){
+  var s=state.settings;
+  if(openIds[t.id]) return "already holding a paper position";
+  if(!(t.price>0)) return "no live price";
+  if(t.score<s.scoreThreshold) return "score below "+s.scoreThreshold;
+  if(t.liquidity==null) return "liquidity unknown, auto entry refused";
+  if(t.liquidity<s.minLiquidity) return "liquidity "+fmtMoney(t.liquidity)+" below minimum "+fmtMoney(s.minLiquidity);
+  var mc=t.mcap!=null?t.mcap:t.fdv;
+  if(mc==null) return "market cap unknown, auto entry refused";
+  if(mc<s.mcapMin) return "market cap "+fmtMoney(mc)+" below minimum "+fmtMoney(s.mcapMin);
+  if(mc>s.mcapMax) return "market cap "+fmtMoney(mc)+" above maximum "+fmtMoney(s.mcapMax);
+  if(t.ch1!=null && t.ch1>s.maxPumpPct1h) return "already pumped "+fmtPct(t.ch1)+" in 1h, above limit "+s.maxPumpPct1h+"%";
+  return null;
+}
+
+/* ---------- alerts from scan ---------- */
+function scanAlerts(tokens){
+  var s=state.settings;
+  tokens.forEach(function(t){
+    if(t.score>=s.alertScore && state.seenAlertIds.indexOf(t.id)<0){
+      state.seenAlertIds.push(t.id);
+      if(state.seenAlertIds.length>400) state.seenAlertIds.splice(0,state.seenAlertIds.length-400);
+      pushAlert("High score "+t.score+"/100: "+t.symbol+" ("+t.name+") on "+t.sourceLabel+
+        ", liquidity "+fmtMoney(t.liquidity)+", 1h "+fmtPct(t.ch1)+".",true);
+    }
+    if(t.vol5!=null && prevVol5[t.id]!=null && prevVol5[t.id]>200 &&
+       t.vol5>prevVol5[t.id]*3 && t.vol5>5000){
+      pushAlert("Volume spike: "+t.symbol+" 5m volume jumped to "+fmtMoney(t.vol5)+
+        " from "+fmtMoney(prevVol5[t.id])+". Score "+t.score+"/100.",true);
+    }
+    if(t.vol5!=null) prevVol5[t.id]=t.vol5;
+  });
+}
+
+/* ---------- live price updates for positions and watchlist ---------- */
+function updateHeldPrices(){
+  var jobs=[];
+  // DEX tokens by address, grouped by chain (DexScreener covers Pump.fun tokens too).
+  var byChain={};
+  function wantDex(chain,address){
+    if(!chain||!address) return;
+    if(chain==="binance"||chain==="bybit") return;
+    if(!byChain[chain]) byChain[chain]={};
+    byChain[chain][address]=true;
+  }
+  state.positions.forEach(function(p){ wantDex(p.chain,p.address); });
+  state.watchlist.forEach(function(w){ wantDex(w.chain,w.address); });
+  Object.keys(byChain).forEach(function(chain){
+    var addrs=Object.keys(byChain[chain]).slice(0,30);
+    jobs.push(fetchJson("https://api.dexscreener.com/tokens/v1/"+encodeURIComponent(chain)+"/"+addrs.join(","))
+      .then(function(pairs){
+        if(!Array.isArray(pairs)) return;
+        var best={};
+        pairs.forEach(function(p){
+          var key=p.baseToken?p.baseToken.address:"";
+          var liq=p.liquidity&&p.liquidity.usd?p.liquidity.usd:0;
+          if(!best[key]||liq>best[key].liq) best[key]={p:p,liq:liq};
+        });
+        Object.keys(best).forEach(function(addr){
+          var fresh=dexPairToToken(best[addr].p);
+          state.positions.forEach(function(pos){
+            if(pos.address===addr && fresh.price>0){ pos.lastPrice=fresh.price; pos.stale=false; }
+          });
+          state.watchlist.forEach(function(w,i){
+            if(w.address===addr && w.chain===chain) state.watchlist[i]=fresh;
+          });
+          if(tokensById[fresh.id]) tokensById[fresh.id]=fresh;
+        });
+      })
+      .catch(function(){
+        state.positions.forEach(function(pos){
+          if(pos.chain===chain) pos.stale=true;
+        });
+      }));
+  });
+  // Binance positions.
+  var binanceSyms={};
+  state.positions.forEach(function(p){ if(p.source==="binance"&&p.cexSymbol) binanceSyms[p.cexSymbol]=true; });
+  Object.keys(binanceSyms).forEach(function(sym){
+    jobs.push(fetchJson("https://data-api.binance.vision/api/v3/ticker/price?symbol="+encodeURIComponent(sym))
+      .then(function(d){
+        var price=num(d.price);
+        state.positions.forEach(function(pos){
+          if(pos.cexSymbol===sym && price>0){ pos.lastPrice=price; pos.stale=false; }
+        });
+      })
+      .catch(function(){
+        state.positions.forEach(function(pos){ if(pos.cexSymbol===sym) pos.stale=true; });
+      }));
+  });
+  // Bybit positions.
+  var bybitSyms={};
+  state.positions.forEach(function(p){
+    if(p.source==="bybit"&&p.cexSymbol) bybitSyms[(p.bybitCategory||"spot")+":"+p.cexSymbol]=true;
+  });
+  Object.keys(bybitSyms).forEach(function(key){
+    var parts=key.split(":");
+    jobs.push(fetchJson("https://api.bybit.com/v5/market/tickers?category="+parts[0]+"&symbol="+encodeURIComponent(parts[1]))
+      .then(function(d){
+        var row=d&&d.result&&d.result.list&&d.result.list[0];
+        var price=row?num(row.lastPrice):null;
+        state.positions.forEach(function(pos){
+          if(pos.cexSymbol===parts[1] && price>0){ pos.lastPrice=price; pos.stale=false; }
+        });
+      })
+      .catch(function(){
+        state.positions.forEach(function(pos){ if(pos.cexSymbol===parts[1]) pos.stale=true; });
+      }));
+  });
+  return Promise.all(jobs);
+}
+
+/* ---------- rendering ---------- */
+function pctClass(v){ return v==null?"":(v>=0?"pos":"neg"); }
+function isWatched(id){
+  return state.watchlist.some(function(w){ return w.id===id; });
+}
+function tokenLinks(t){
+  var links=[];
+  if(t.isPump && t.address) links.push('<a class="btn small" href="https://pump.fun/coin/'+encodeURIComponent(t.address)+'" target="_blank" rel="noopener">Pump.fun</a>');
+  if(t.url && /^https:\/\//.test(t.url)) links.push('<a class="btn small" href="'+esc(t.url)+'" target="_blank" rel="noopener">Chart</a>');
+  if(t.address) links.push('<a class="btn small" href="https://axiom.trade/meme/'+encodeURIComponent(t.address)+'" target="_blank" rel="noopener">Axiom</a>');
+  return links.join("");
+}
+function cardHtml(t){
+  var scoreCls=t.score>=75?"hi":(t.score>=55?"mid":"lo");
+  var badgeCls=t.isPump?"pump":((t.source==="binance"||t.source==="bybit")?"cex":"dex");
+  var initials=esc((t.symbol||"?").slice(0,2).toUpperCase());
+  var avatar=t.icon&&/^https:\/\//.test(t.icon)
+    ? '<div class="avatar"><img src="'+esc(t.icon)+'" alt="" loading="lazy" onerror="this.parentNode.textContent=\''+initials+'\'"></div>'
+    : '<div class="avatar">'+initials+'</div>';
+  var mc=t.mcap!=null?t.mcap:t.fdv;
+  var buys=t.buys1!=null?t.buys1:t.buys5;
+  var sells=t.sells1!=null?t.sells1:t.sells5;
+  var bs=(buys!=null&&sells!=null)?(buys+" / "+sells):"Unknown";
+  var flags=t.flags.map(function(f){
+    return '<span class="flag '+(f[0]==="warn"?"":f[0])+'">'+esc(f[1])+'</span>';
+  }).join("");
+  var why=t.scoreParts.map(function(p){
+    return '<li><span>'+esc(p[0])+'</span><b class="mono">'+p[1].toFixed(1)+' / '+p[2]+'</b></li>';
+  }).join("");
+  var held=state.positions.some(function(p){ return p.tokenId===t.id; });
+  return '<article class="card'+(t.score>=75?" hot":"")+'" data-card="'+esc(t.id)+'">'+
+    '<div class="card-head">'+avatar+
+      '<div class="names"><h3>'+esc(t.name)+'</h3><div class="sym mono">'+esc(t.symbol)+
+      (t.address?' - '+esc(t.address.slice(0,6))+'...'+esc(t.address.slice(-4)):'')+'</div></div>'+
+      '<div class="score '+scoreCls+'"><b class="mono">'+t.score+'</b><span>Score</span></div>'+
+    '</div>'+
+    '<div class="badges"><span class="badge '+badgeCls+'">'+esc(t.sourceLabel)+'</span>'+
+      '<span class="badge">'+esc(t.chain)+'</span>'+
+      (held?'<span class="badge" style="color:#7deec2;border-color:#1f6b4d">Paper position open</span>':'')+
+    '</div>'+
+    '<div class="metrics mono">'+
+      '<div class="m"><div class="k">Price</div><div class="v">'+fmtPrice(t.price)+'</div></div>'+
+      '<div class="m"><div class="k">Age</div><div class="v">'+fmtAge(t.createdAt)+'</div></div>'+
+      '<div class="m"><div class="k">'+(t.mcap!=null?"Market cap":"FDV")+'</div><div class="v">'+fmtMoney(mc)+'</div></div>'+
+      '<div class="m"><div class="k">Liquidity</div><div class="v">'+(t.liquidity!=null?fmtMoney(t.liquidity):(t.turnover24!=null?fmtMoney(t.turnover24)+" turnover":"Unknown"))+'</div></div>'+
+      '<div class="m"><div class="k">Vol 5m / 1h</div><div class="v">'+fmtMoney(t.vol5)+' / '+fmtMoney(t.vol1)+'</div></div>'+
+      '<div class="m"><div class="k">Buys / sells 1h</div><div class="v">'+bs+'</div></div>'+
+      '<div class="m"><div class="k">Change 5m</div><div class="v '+pctClass(t.ch5)+'">'+fmtPct(t.ch5)+'</div></div>'+
+      '<div class="m"><div class="k">Change 1h</div><div class="v '+pctClass(t.ch1)+'">'+fmtPct(t.ch1)+'</div></div>'+
+      '<div class="m"><div class="k">Change 24h</div><div class="v '+pctClass(t.ch24)+'">'+fmtPct(t.ch24)+'</div></div>'+
+    '</div>'+
+    (flags?'<div class="flags">'+flags+'</div>':'')+
+    '<details class="why"><summary>Why this score ('+t.score+'/100)</summary>'+
+      '<ul class="why-list">'+why+
+      '<li><span>Holder / dev concentration</span><b>Not available</b></li></ul>'+
+      '<p style="font-size:12px;color:var(--dim);margin:6px 0 0">Free feeds do not provide holder or dev wallet data, so it is shown as not available rather than guessed. Check it on Axiom or Pump.fun before trusting any token.</p>'+
+    '</details>'+
+    '<div class="card-actions">'+
+      '<button class="btn primary" type="button" data-action="buy" data-id="'+esc(t.id)+'">Paper buy</button>'+
+      '<button class="btn star'+(isWatched(t.id)?" on":"")+'" type="button" data-action="watch" data-id="'+esc(t.id)+'" aria-label="Toggle watchlist" title="Watchlist">'+(isWatched(t.id)?"★":"☆")+'</button>'+
+    '</div>'+
+    '<div class="card-actions">'+tokenLinks(t)+'</div>'+
+  '</article>';
+}
+function visibleTokens(){
+  var list=Object.keys(tokensById).map(function(k){ return tokensById[k]; });
+  if(activeTab==="pump") list=list.filter(function(t){ return t.isPump||t.source==="gecko"; });
+  else if(activeTab==="dex") list=list.filter(function(t){ return t.source==="dex"||t.source==="gecko"||(t.sources&&t.sources.indexOf("dex")>=0); });
+  else if(activeTab==="bybit") list=list.filter(function(t){ return t.source==="bybit"; });
+  else if(activeTab==="binance") list=list.filter(function(t){ return t.source==="binance"; });
+  else if(activeTab==="watch"){
+    list=state.watchlist.map(function(w){ return tokensById[w.id]||enrich(w); });
+  }
+  var sort=$("sortSelect").value;
+  list.sort(function(a,b){
+    if(sort==="new") return (b.createdAt||0)-(a.createdAt||0);
+    if(sort==="volume") return (b.vol1||0)-(a.vol1||0);
+    if(sort==="gainers") return (b.ch1!=null?b.ch1:-9999)-(a.ch1!=null?a.ch1:-9999);
+    if(sort==="liquidity") return (b.liquidity||b.turnover24||0)-(a.liquidity||a.turnover24||0);
+    return b.score-a.score;
+  });
+  return list.slice(0,60);
+}
+function renderTokens(){
+  var list=visibleTokens();
+  var grid=$("tokenGrid");
+  if(!list.length){
+    var msg={
+      watch:["Watchlist is empty","Tap the star on any token card to keep it here. Prices keep updating on refresh."],
+      bybit:["No Bybit data right now","Bybit often blocks some networks and regions. The status dot above shows the live result, and the scanner keeps retrying each refresh. Binance movers cover similar exchange tokens meanwhile."],
+      pump:["No new Solana pools returned","The GeckoTerminal feed may be rate limited. Wait for the next refresh."]
+    }[activeTab]||["No tokens to show","Feeds may be rate limited or unreachable. Check the source dots above and refresh."];
+    grid.innerHTML='<div class="empty"><b>'+esc(msg[0])+'</b>'+esc(msg[1])+'</div>';
+    return;
+  }
+  grid.innerHTML=list.map(cardHtml).join("");
+}
+function renderAccount(){
+  var eq=equity();
+  var pnl=eq-state.baseline;
+  var pnlPct=state.baseline>0?pnl/state.baseline*100:0;
+  $("statEquity").textContent=fmtMoney(eq);
+  $("statCash").textContent=fmtMoney(state.cash);
+  var pnlEl=$("statPnl");
+  pnlEl.textContent=(pnl>=0?"+":"")+fmtMoney(pnl);
+  pnlEl.className="value mono "+(pnl>=0?"pos":"neg");
+  $("statPnlSub").textContent=fmtPct(pnlPct)+" against "+fmtMoney(state.baseline)+" baseline";
+  $("statOpen").textContent=state.positions.length;
+  $("statOpenSub").textContent="max "+state.settings.maxPositions+" in auto mode";
+  $("autoToggle").checked=!!state.autoMode;
+  $("autoSummary").textContent=state.autoMode
+    ? "On. Entering on paper at score "+state.settings.scoreThreshold+"+, liquidity "+fmtMoney(state.settings.minLiquidity)+"+, "+state.settings.positionPct+"% of equity per trade, max "+state.settings.maxPositions+" open. Fake money only."
+    : "Off. The bot only enters on paper when a token scores "+state.settings.scoreThreshold+" or more and passes every filter in Settings. It never touches real money.";
+  var kill=$("killNote");
+  if(state.killDay===todayKey()){
+    kill.className="killnote show";
+    kill.textContent="Daily loss kill switch is active today. Auto entries are stopped until tomorrow. Manual paper trades still work, but the rule exists for a reason.";
+  } else kill.className="killnote";
+}
+function renderPositions(){
+  var box=$("positionList");
+  if(!state.positions.length){
+    box.innerHTML='<div class="empty"><b>No open paper positions</b>Use Paper buy on any scanner card, or turn on auto paper mode.</div>';
+    return;
+  }
+  box.innerHTML=state.positions.map(function(p){
+    var price=p.lastPrice||p.entryPrice;
+    var value=p.qty*price;
+    var unreal=value-p.costLeft;
+    var total=p.realised+unreal;
+    var pct=p.invested>0?total/p.invested*100:0;
+    var mult=price/p.entryPrice;
+    var s=state.settings;
+    var rule=p.tp1Done
+      ? "Trailing stop "+s.trailPct+"% below peak "+fmtPrice(p.peakPrice)+(p.tp2Done?"":" - TP2 at "+s.tp2Mult+"x")
+      : "Stop loss minus "+s.stopLossPct+"% - TP1 at "+s.tp1Mult+"x, TP2 at "+s.tp2Mult+"x";
+    return '<article class="position">'+
+      '<div class="position-head"><h3>'+esc(p.symbol)+' <span style="color:var(--muted);font-weight:500">'+esc(p.name)+'</span></h3>'+
+      '<span class="badge '+(p.auto?"pump":"dex")+'">'+(p.auto?"Auto":"Manual")+'</span>'+
+      '<span class="badge">'+esc(p.sourceLabel)+'</span>'+
+      (p.stale?'<span class="badge" style="color:#ffd97a;border-color:#8a6a1c">Price stale</span>':'')+
+      '<span class="pnl mono '+(total>=0?"pos":"neg")+'">'+(total>=0?"+":"")+fmtMoney(total)+' ('+fmtPct(pct)+')</span></div>'+
+      '<div class="metrics mono">'+
+        '<div class="m"><div class="k">Entry</div><div class="v">'+fmtPrice(p.entryPrice)+'</div></div>'+
+        '<div class="m"><div class="k">Current</div><div class="v">'+fmtPrice(price)+' ('+mult.toFixed(2)+'x)</div></div>'+
+        '<div class="m"><div class="k">Value left</div><div class="v">'+fmtMoney(value)+'</div></div>'+
+        '<div class="m"><div class="k">Invested</div><div class="v">'+fmtMoney(p.invested)+'</div></div>'+
+        '<div class="m"><div class="k">Realised so far</div><div class="v '+(p.realised>=0?"pos":"neg")+'">'+fmtMoney(p.realised)+'</div></div>'+
+        '<div class="m"><div class="k">Held</div><div class="v">'+fmtHeld(p.openedAt)+'</div></div>'+
+      '</div>'+
+      '<p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">'+esc(rule)+' - entry score '+p.entryScore+'/100</p>'+
+      '<div class="card-actions">'+
+        '<button class="btn" type="button" data-action="sellhalf" data-id="'+esc(p.id)+'">Sell half</button>'+
+        '<button class="btn danger" type="button" data-action="close" data-id="'+esc(p.id)+'">Close position</button>'+
+      '</div></article>';
+  }).join("");
+}
+function renderStats(){
+  var closed=state.closed;
+  $("statTrades").textContent=closed.length;
+  if(closed.length){
+    var wins=closed.filter(function(c){ return c.pnl>0; }).length;
+    $("statWin").textContent=Math.round(wins/closed.length*100)+"%";
+    var best=closed.reduce(function(a,c){ return c.pnl>a.pnl?c:a; },closed[0]);
+    var worst=closed.reduce(function(a,c){ return c.pnl<a.pnl?c:a; },closed[0]);
+    $("statBest").textContent=best.symbol+" +"+fmtMoney(best.pnl);
+    $("statBest").className="value mono pos";
+    $("statWorst").textContent=worst.symbol+" "+fmtMoney(worst.pnl);
+    $("statWorst").className="value mono "+(worst.pnl>=0?"pos":"neg");
+  } else {
+    $("statWin").textContent="-"; $("statBest").textContent="-"; $("statWorst").textContent="-";
+  }
+  var realised=closed.reduce(function(a,c){ return a+c.pnl; },0)+
+    state.positions.reduce(function(a,p){ return a+p.realised; },0);
+  var rEl=$("statRealised");
+  rEl.textContent=(realised>=0?"+":"")+fmtMoney(realised);
+  rEl.className="value mono "+(realised>=0?"pos":"neg");
+  // Equity curve
+  var hist=state.equityHistory;
+  var box=$("equityChart");
+  if(hist.length<2){
+    box.innerHTML='<svg viewBox="0 0 600 150" role="img" aria-label="Equity curve, not enough data yet"><text x="300" y="78" fill="#8fa6ba" font-size="14" text-anchor="middle">Equity curve builds as the scanner refreshes and trades happen.</text></svg>';
+    return;
+  }
+  var vals=hist.map(function(h){ return h.v; });
+  var min=Math.min.apply(null,vals.concat([state.baseline]));
+  var max=Math.max.apply(null,vals.concat([state.baseline]));
+  if(max-min<1){ max+=0.5; min-=0.5; }
+  var W=600,H=150,pad=10;
+  function X(i){ return pad+i*(W-2*pad)/(hist.length-1); }
+  function Y(v){ return H-pad-(v-min)*(H-2*pad)/(max-min); }
+  var pts=hist.map(function(h,i){ return X(i).toFixed(1)+","+Y(h.v).toFixed(1); }).join(" ");
+  var baseY=Y(state.baseline).toFixed(1);
+  var up=vals[vals.length-1]>=state.baseline;
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Paper equity curve from '+fmtMoney(vals[0])+' to '+fmtMoney(vals[vals.length-1])+'">'+
+    '<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+baseY+'" y2="'+baseY+'" stroke="#2a3f57" stroke-dasharray="5 5"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="'+(up?"#22c98a":"#f4536a")+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<text x="'+pad+'" y="16" fill="#8fa6ba" font-size="12">High '+fmtMoney(max)+'</text>'+
+    '<text x="'+pad+'" y="'+(H-4)+'" fill="#8fa6ba" font-size="12">Low '+fmtMoney(min)+' - dashed line is your baseline '+fmtMoney(state.baseline)+'</text>'+
+  '</svg>';
+}
+function logHtml(items, emptyText){
+  if(!items.length) return '<li><span style="color:var(--muted)">'+esc(emptyText)+'</span></li>';
+  return items.slice(0,80).map(function(it){
+    var tag=it.tag||"alert";
+    var label={buy:"BUY",sell:"SELL",alert:"ALERT",bot:"BOT",risk:"RISK",info:"INFO"}[tag]||"LOG";
+    return '<li><time class="mono">'+esc(timeStr(it.t))+'</time><span class="tag '+tag+'">'+label+'</span><span>'+esc(it.text)+'</span></li>';
+  }).join("");
+}
+function renderLogs(){
+  $("alertList").innerHTML=logHtml(state.alerts.map(function(a){ return {t:a.t,tag:"alert",text:a.text}; }),
+    "No alerts yet. High scores, volume spikes and stop or target hits will appear here.");
+  $("journalList").innerHTML=logHtml(state.journal,"Nothing logged yet.");
+}
+function renderSources(){
+  ["gecko","dex","bybit","binance"].forEach(function(k){
+    var dot=$("dot-"+k);
+    dot.className="dot "+(sourceStatus[k]==="ok"?"ok":sourceStatus[k]==="bad"?"bad":"busy");
+  });
+  var notes=Object.keys(sourceNotes).map(function(k){ return sourceNotes[k]; }).filter(Boolean);
+  $("sourceNote").textContent=notes.join(" ");
+}
+function renderAll(){
+  renderAccount(); renderTokens(); renderPositions(); renderStats(); renderLogs(); renderSources();
+}
+
+/* ---------- settings UI ---------- */
+function renderSettings(){
+  $("settingsGrid").innerHTML=SETTING_FIELDS.map(function(f){
+    return '<div class="field"><label for="set-'+f[0]+'">'+esc(f[1])+'</label>'+
+      '<input type="number" id="set-'+f[0]+'" step="any" value="'+state.settings[f[0]]+'" />'+
+      '<small>'+esc(f[2])+'</small></div>';
+  }).join("");
+  $("balanceInput").value=Math.round(state.cash);
+}
+function readSettings(){
+  var s=Object.assign({},state.settings);
+  SETTING_FIELDS.forEach(function(f){
+    var v=num($("set-"+f[0]).value);
+    if(v!=null && v>=0) s[f[0]]=v;
+  });
+  s.scoreThreshold=clamp(s.scoreThreshold,0,100);
+  s.alertScore=clamp(s.alertScore,0,100);
+  s.maxPositions=Math.max(1,Math.round(s.maxPositions));
+  s.positionPct=clamp(s.positionPct,0.1,50);
+  s.stopLossPct=clamp(s.stopLossPct,1,95);
+  s.refreshSec=Math.max(20,Math.round(s.refreshSec));
+  if(s.mcapMax<s.mcapMin){ var tmp=s.mcapMin; s.mcapMin=s.mcapMax; s.mcapMax=tmp; }
+  state.settings=s;
+}
+
+/* ---------- modal ---------- */
+var modalOnConfirm=null;
+function showModal(title, bodyHtml, confirmLabel, onConfirm, danger){
+  $("toast").className="toast";
+  $("modalTitle").textContent=title;
+  $("modalBody").innerHTML=bodyHtml;
+  var btn=$("modalConfirm");
+  btn.textContent=confirmLabel;
+  btn.className="btn "+(danger?"danger":"primary");
+  modalOnConfirm=onConfirm;
+  $("modalBack").className="modal-back show";
+}
+function hideModal(){
+  $("modalBack").className="modal-back";
+  modalOnConfirm=null;
+}
+$("modalCancel").addEventListener("click",hideModal);
+$("modalBack").addEventListener("click",function(e){ if(e.target===this) hideModal(); });
+$("modalConfirm").addEventListener("click",function(){
+  var fn=modalOnConfirm;
+  hideModal();
+  if(fn) fn();
+});
+
+/* ---------- buy flow ---------- */
+function findToken(id){
+  if(tokensById[id]) return tokensById[id];
+  for(var i=0;i<state.watchlist.length;i++){
+    if(state.watchlist[i].id===id) return enrich(state.watchlist[i]);
+  }
+  return null;
+}
+function buyFlow(token){
+  if(!token||!(token.price>0)){ toast("No live price for that token yet."); return; }
+  var eq=equity();
+  var suggested=Math.max(5,Math.round(eq*state.settings.positionPct/100));
+  var twoPct=eq*0.02;
+  showModal("Paper buy "+token.symbol,
+    '<p>'+esc(token.name)+' on '+esc(token.sourceLabel)+'. Price '+fmtPrice(token.price)+
+    ', score '+token.score+'/100, liquidity '+fmtMoney(token.liquidity)+'.</p>'+
+    '<p>Fake money only. Exit rules apply automatically: stop loss minus '+state.settings.stopLossPct+
+    '%, sell '+state.settings.tp1SellPct+'% at '+state.settings.tp1Mult+'x, sell '+
+    state.settings.tp2SellPct+'% at '+state.settings.tp2Mult+'x, trailing stop after that.</p>'+
+    '<div class="field"><label for="buyAmount">Amount in fake USD</label>'+
+    '<input type="number" id="buyAmount" min="1" step="1" value="'+suggested+'" />'+
+    '<small>Cash available: '+fmtMoney(state.cash)+'. Suggested size is '+state.settings.positionPct+'% of equity.</small></div>'+
+    '<div class="warnbox" id="buyWarn"></div>',
+    "Confirm paper buy",
+    function(){
+      var amount=num($("buyAmount")?$("buyAmount").value:0);
+      // The modal body is replaced on hide in some browsers, so read before close is handled below.
+      if(amount==null) amount=pendingBuyAmount;
+      if(!(amount>0)){ toast("Enter an amount above zero."); return; }
+      if(amount>state.cash){ toast("That is more than your paper cash of "+fmtMoney(state.cash)+"."); return; }
+      var pos=openPosition(token,amount,false,"Manual entry from scanner card.");
+      if(pos){
+        toast("Paper buy filled: "+fmtMoney(amount)+" of "+token.symbol+".");
+        save(); renderAll();
+      }
+    });
+  var input=$("buyAmount");
+  function checkWarn(){
+    pendingBuyAmount=num(input.value)||0;
+    var warn=$("buyWarn");
+    if(pendingBuyAmount>twoPct){
+      warn.className="warnbox show";
+      warn.textContent="Warning: this is "+(pendingBuyAmount/eq*100).toFixed(1)+
+        "% of your paper equity, above the 2% position size rule ("+fmtMoney(twoPct)+
+        "). One bad token can do real damage at this size, even on paper it teaches the wrong habit.";
+    } else warn.className="warnbox";
+  }
+  input.addEventListener("input",checkWarn);
+  checkWarn();
+  input.focus();
+}
+var pendingBuyAmount=0;
+
+/* ---------- search / analyse ---------- */
+function looksLikeAddress(q){
+  return /^0x[a-fA-F0-9]{40}$/.test(q) || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q);
+}
+function analyse(query){
+  var q=(query||"").trim();
+  if(!q){ toast("Paste a contract address or type a token name first."); return; }
+  var box=$("analysisBox");
+  box.innerHTML='<div class="empty" style="margin-bottom:14px"><b>Analysing</b>Fetching live DexScreener data for '+esc(q.slice(0,40))+'.</div>';
+  var url=looksLikeAddress(q)
+    ? "https://api.dexscreener.com/latest/dex/tokens/"+encodeURIComponent(q)
+    : "https://api.dexscreener.com/latest/dex/search?q="+encodeURIComponent(q);
+  fetchJson(url).then(function(d){
+    var pairs=(d&&d.pairs)||[];
+    if(!pairs.length){
+      box.innerHTML='<div class="empty" style="margin-bottom:14px"><b>No pair found</b>DexScreener has no trading pair for that yet. A brand new Pump.fun token can take a minute to appear. Check the address and try again.</div>';
+      return;
+    }
+    pairs.sort(function(a,b){
+      return ((b.liquidity&&b.liquidity.usd)||0)-((a.liquidity&&a.liquidity.usd)||0);
+    });
+    var seen={}, picked=[];
+    pairs.forEach(function(p){
+      var key=p.baseToken?p.baseToken.address:"";
+      if(seen[key]) return;
+      seen[key]=true;
+      if(picked.length<3) picked.push(dexPairToToken(p,"DexScreener analysis"));
+    });
+    picked.forEach(function(t){ tokensById[t.id]=t; });
+    box.innerHTML='<h3 style="margin:0 0 10px;font-size:16px">Analysis result</h3>'+
+      '<div class="grid" style="margin-bottom:18px">'+picked.map(cardHtml).join("")+'</div>';
+    box.scrollIntoView({behavior:"smooth",block:"start"});
+    logJournal("info","Analysed "+picked[0].symbol+" ("+picked[0].name+"), score "+picked[0].score+"/100.");
+    save(); renderLogs(); renderTokens();
+  }).catch(function(e){
+    box.innerHTML='<div class="empty" style="margin-bottom:14px"><b>Analysis failed</b>DexScreener did not answer ('+esc(e.message)+'). Try again in a few seconds.</div>';
+  });
+}
+
+/* ---------- refresh cycle ---------- */
+function setSource(key, ok, note){
+  sourceStatus[key]=ok?"ok":"bad";
+  sourceNotes[key]=note||"";
+  renderSources();
+}
+function refresh(manual){
+  if(refreshing) return;
+  refreshing=true;
+  rollDayIfNeeded();
+  var jobs=[
+    fetchGecko().then(function(list){ setSource("gecko",true,""); return list; })
+      .catch(function(e){ setSource("gecko",false,"Pump.fun / Solana new feed (GeckoTerminal) failed: "+e.message+"."); return []; }),
+    fetchDexProfiles().then(function(list){ setSource("dex",true,""); return list; })
+      .catch(function(e){ setSource("dex",false,"DexScreener failed: "+e.message+"."); return []; }),
+    fetchBybit().then(function(list){ setSource("bybit",true,""); return list; })
+      .catch(function(e){ setSource("bybit",false,e.message); return []; }),
+    fetchBinance().then(function(list){ setSource("binance",true,""); return list; })
+      .catch(function(e){ setSource("binance",false,"Binance failed: "+e.message+"."); return []; })
+  ];
+  Promise.all(jobs).then(function(groups){
+    var analysed={};
+    Object.keys(tokensById).forEach(function(k){
+      if(tokensById[k].sourceLabel==="DexScreener analysis") analysed[k]=tokensById[k];
+    });
+    tokensById=mergeTokens(groups);
+    Object.keys(analysed).forEach(function(k){
+      if(!tokensById[k]) tokensById[k]=analysed[k];
+    });
+    var all=Object.keys(tokensById).map(function(k){ return tokensById[k]; });
+    // Held prices first, then exits, then alerts and auto entries.
+    return updateHeldPrices().then(function(){
+      runExitRules();
+      checkKillSwitch();
+      scanAlerts(all);
+      autoScan(all);
+      recordEquityPoint();
+      $("lastUpdated").textContent="Updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})+
+        (paused?" (paused)":" - every "+state.settings.refreshSec+"s");
+      save();
+      renderAll();
+      refreshing=false;
+      if(manual) toast("Scanner refreshed with live prices.");
+    });
+  }).catch(function(){
+    refreshing=false;
+  });
+}
+function scheduleRefresh(){
+  clearInterval(refreshTimer);
+  if(paused) return;
+  refreshTimer=setInterval(function(){ refresh(false); }, state.settings.refreshSec*1000);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click",function(){
+    activeTab=tab.getAttribute("data-tab");
+    document.querySelectorAll(".tab").forEach(function(t){
+      t.setAttribute("aria-selected", t===tab?"true":"false");
+    });
+    renderTokens();
+  });
+});
+$("sortSelect").addEventListener("change",renderTokens);
+$("refreshBtn").addEventListener("click",function(){ refresh(true); });
+$("pauseBtn").addEventListener("click",function(){
+  paused=!paused;
+  this.textContent=paused?"Resume":"Pause";
+  scheduleRefresh();
+  toast(paused?"Auto refresh paused. Prices will go stale.":"Auto refresh resumed.");
+  if(!paused) refresh(false);
+});
+$("notifyBtn").addEventListener("click",function(){
+  if(!("Notification" in window)){ toast("This browser does not support notifications. In-app alerts still work."); return; }
+  Notification.requestPermission().then(function(p){
+    toast(p==="granted"
+      ? "Notifications on. High scores, spikes and exit hits will notify you while this page is open."
+      : "Notifications not granted. In-app alerts still work.");
+  });
+});
+$("searchBtn").addEventListener("click",function(){ analyse($("searchInput").value); });
+$("searchInput").addEventListener("keydown",function(e){ if(e.key==="Enter") analyse(this.value); });
+$("axiomBtn").addEventListener("click",function(){ analyse($("axiomInput").value); });
+$("axiomInput").addEventListener("keydown",function(e){ if(e.key==="Enter") analyse(this.value); });
+$("autoToggle").addEventListener("change",function(){
+  state.autoMode=this.checked;
+  logJournal("bot","Auto paper mode turned "+(state.autoMode?"ON":"OFF")+" by user.");
+  if(state.autoMode && checkKillSwitch()){
+    toast("Auto mode is on, but today's kill switch blocks entries until tomorrow.");
+  } else {
+    toast(state.autoMode?"Auto paper mode on. Fake money only.":"Auto paper mode off.");
+  }
+  save(); renderAll();
+  if(state.autoMode) refresh(false);
+});
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-action]"):null;
+  if(!btn) return;
+  var action=btn.getAttribute("data-action");
+  var id=btn.getAttribute("data-id");
+  if(action==="buy"){
+    buyFlow(findToken(id));
+  } else if(action==="watch"){
+    var token=findToken(id);
+    if(!token) return;
+    if(isWatched(id)){
+      state.watchlist=state.watchlist.filter(function(w){ return w.id!==id; });
+      toast(token.symbol+" removed from watchlist.");
+    } else {
+      state.watchlist.unshift(token);
+      toast(token.symbol+" added to watchlist.");
+    }
+    save(); renderTokens();
+  } else if(action==="close"||action==="sellhalf"){
+    var pos=null;
+    state.positions.forEach(function(p){ if(p.id===id) pos=p; });
+    if(!pos) return;
+    var price=pos.lastPrice||pos.entryPrice;
+    if(action==="close"){
+      var pnl=closePosition(pos,price,"Closed manually by user.","sell");
+      toast("Closed "+pos.symbol+" on paper. Total "+fmtMoney(pnl)+".");
+    } else {
+      sellPortion(pos,(pos.qty/pos.initialQty)*0.5,price,"Manual half sell by user.");
+      toast("Sold half of "+pos.symbol+" on paper.");
+    }
+    recordEquityPoint();
+    save(); renderAll();
+  }
+});
+$("saveSettingsBtn").addEventListener("click",function(){
+  readSettings();
+  renderSettings();
+  scheduleRefresh();
+  $("settingsSaved").textContent="Saved at "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+".";
+  logJournal("info","Settings updated. Score threshold "+state.settings.scoreThreshold+
+    ", position size "+state.settings.positionPct+"%, stop loss minus "+state.settings.stopLossPct+"%.");
+  save(); renderAll();
+  toast("Settings saved on this device.");
+});
+$("setBalanceBtn").addEventListener("click",function(){
+  var v=num($("balanceInput").value);
+  if(!(v>=10)){ toast("Enter a paper balance of at least $10."); return; }
+  state.cash=v;
+  state.baseline=equity();
+  state.dayStartEquity=equity();
+  state.killDay="";
+  logJournal("info","Paper cash set to "+fmtMoney(v)+". PnL baseline re-based to "+fmtMoney(state.baseline)+".");
+  recordEquityPoint();
+  save(); renderAll();
+  toast("Paper balance set to "+fmtMoney(v)+".");
+});
+$("resetBtn").addEventListener("click",function(){
+  showModal("Reset paper account?",
+    '<p>This clears all paper positions, closed trades, journal, alerts and the equity curve, and restarts with '+
+    fmtMoney(state.settings.startBalance)+' of fake money. Your watchlist and settings are kept.</p>'+
+    '<p>This cannot be undone.</p>',
+    "Reset everything",
+    function(){
+      var keepWatch=state.watchlist, keepSettings=state.settings;
+      state=defaultState();
+      state.settings=keepSettings;
+      state.watchlist=keepWatch;
+      state.cash=keepSettings.startBalance;
+      state.baseline=keepSettings.startBalance;
+      state.dayStartEquity=keepSettings.startBalance;
+      logJournal("info","Paper account reset to "+fmtMoney(keepSettings.startBalance)+".");
+      recordEquityPoint();
+      renderSettings();
+      save(); renderAll();
+      toast("Paper account reset. Fresh fake money, same rules.");
+    }, true);
+});
+
+/* ---------- init ---------- */
+rollDayIfNeeded();
+if(!state.journal.length){
+  logJournal("info","PulseTape started with "+fmtMoney(state.cash)+" of paper money. Auto mode is off until you turn it on.");
+}
+recordEquityPoint();
+renderSettings();
+renderAll();
+save();
+refresh(false);
+scheduleRefresh();
+</script>
+</body>
+</html>
