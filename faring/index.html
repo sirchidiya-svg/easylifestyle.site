@@ -70,6 +70,7 @@ svg.graph{width:100%;height:auto;display:block;margin-top:16px}
 .strip div{background:#111116;border:1px solid #26262e;border-radius:16px;padding:16px;font-size:16px;color:rgba(249,246,239,.8)}
 .strip b{color:#deff61}
 footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:rgba(249,246,239,.6);font-size:14px}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btnrow .btn{margin-top:16px}
 .hidden{display:none!important}
 @media print{header,.controls,.strip,footer,.sides,.hero{display:none}.tool{box-shadow:none;margin:0}.output{padding:0}body{background:#fff}}
 </style></head><body>
@@ -80,21 +81,20 @@ footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap
 <p class="sub">One side for the teacher, one side for the parent. Teacher logs in, fills each subject report for the week, adds the form or class teacher review. Parent logs in and sees the same report. No chasing.</p></section>
 
 <div class="sides" role="tablist">
-<button class="side on" id="sideLogin"><b>01 / login</b><span>teacher or parent, log in here</span></button>
-<button class="side" id="sideSignup"><b>02 / sign up</b><span>form teacher or subject teacher</span></button>
+<button class="side on" id="sideTeacher"><b>01 / teacher login</b><span>fill subject reports + form teacher review</span></button>
+<button class="side" id="sideParent"><b>02 / parent login</b><span>see subject reports + teacher review</span></button>
 </div>
 
 <div class="tool">
 <aside class="controls">
 <div id="authControls">
  <div id="loginBox">
-  <label>email</label><input id="tEmail" value="form@faring.school" autocomplete="username">
-  <label>password</label><input id="tPass" type="password" value="form123" autocomplete="current-password">
-  <button class="btn orange" id="tLoginBtn">log in -&gt;</button>
+  <label>teacher email</label><input id="tEmail" value="form@faring.school" autocomplete="username">
+  <label>teacher password</label><input id="tPass" type="password" value="form123" autocomplete="current-password">
+  <div class="btnrow"><button class="btn orange" id="tLoginBtn">login</button><button class="btn dark" id="tShowSignupBtn">sign up</button></div>
   <button class="btn dark" id="demoFormBtn">use demo form teacher account</button>
   <button class="btn dark" id="demoSubjectBtn">use demo subject teacher account</button>
-  <button class="btn dark" id="pDemoBtn">use demo parent account</button>
-  <div class="note">Demo form teacher: <b>form@faring.school / form123</b><br>Demo subject teacher: <b>maths@faring.school / maths123</b><br>Demo parent: <b>parent@faring.school / parent123</b><br>Demo only. Real schools get real accounts.</div>
+  <div class="note">Demo form teacher: <b>form@faring.school / form123</b><br>Demo subject teacher: <b>maths@faring.school / maths123</b><br>Demo only. Real schools get real accounts.</div>
  </div>
  <div id="signupBox" class="hidden">
   <label>sign up: I am a</label>
@@ -110,8 +110,23 @@ footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap
   <label>phone number</label><input id="suPhone" placeholder="0803 000 0000" autocomplete="tel" inputmode="tel">
   <label>email</label><input id="suEmail" placeholder="you@school.edu.ng" autocomplete="email">
   <label>password</label><input id="suPass" type="password" placeholder="choose a password" autocomplete="new-password">
-  <button class="btn orange" id="signUpBtn">sign up -&gt;</button>
-  <div class="note">Already signed up? Use <b>01 / login</b> above.</div>
+  <div class="btnrow"><button class="btn dark" id="tShowLoginBtn">login</button><button class="btn orange" id="signUpBtn">sign up</button></div>
+  <div class="note">Already signed up? Use the <b>login</b> button.</div>
+ </div>
+ <div id="parentLoginBox" class="hidden">
+  <label>parent email</label><input id="pEmail" value="parent@faring.school" autocomplete="username">
+  <label>parent password</label><input id="pPass" type="password" value="parent123" autocomplete="current-password">
+  <div class="btnrow"><button class="btn orange" id="pLoginBtn">login</button><button class="btn dark" id="pShowSignupBtn">sign up</button></div>
+  <button class="btn dark" id="pDemoBtn">use demo parent account</button>
+  <div class="note">Demo parent: <b>parent@faring.school / parent123</b><br>Demo only. Real schools get real accounts.</div>
+ </div>
+ <div id="parentSignupBox" class="hidden">
+  <label>full name</label><input id="psuName" placeholder="Mrs Okafor" autocomplete="name">
+  <label>phone number</label><input id="psuPhone" placeholder="0803 000 0000" autocomplete="tel" inputmode="tel">
+  <label>email</label><input id="psuEmail" placeholder="you@example.com" autocomplete="email">
+  <label>password</label><input id="psuPass" type="password" placeholder="choose a password" autocomplete="new-password">
+  <div class="btnrow"><button class="btn dark" id="pShowLoginBtn">login</button><button class="btn orange" id="pSignUpBtn">sign up</button></div>
+  <div class="note">Already signed up? Use the <b>login</b> button.</div>
  </div>
 </div>
 <div id="teacherMenuWrap" class="hidden">
@@ -127,7 +142,7 @@ footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap
 </aside>
 
 <section class="output">
-<div class="outhead"><div class="outtop"><div><b id="outTitle">login</b><div class="muted" id="outMeta">Log in to fill subject reports for the week.</div></div><span class="outlabel" id="outLabel">output / locked</span></div></div>
+<div class="outhead"><div class="outtop"><div><b id="outTitle">teacher login</b><div class="muted" id="outMeta">Log in to fill subject reports for the week.</div></div><span class="outlabel" id="outLabel">output / locked</span></div></div>
 <div id="panel"></div>
 </section>
 </div>
@@ -215,14 +230,21 @@ function buildMenu(){
 }
 function setAuth(m){
  authMode=m;
- $("sideLogin").classList.toggle("on",m==="login");
- $("sideSignup").classList.toggle("on",m==="signup");
- $("loginBox").classList.toggle("hidden",m!=="login");
- $("signupBox").classList.toggle("hidden",m!=="signup");
+ $("sideTeacher").classList.toggle("on",side==="teacher");
+ $("sideParent").classList.toggle("on",side==="parent");
+ $("loginBox").classList.toggle("hidden",!(side==="teacher"&&m==="login"));
+ $("signupBox").classList.toggle("hidden",!(side==="teacher"&&m==="signup"));
+ $("parentLoginBox").classList.toggle("hidden",!(side==="parent"&&m==="login"));
+ $("parentSignupBox").classList.toggle("hidden",!(side==="parent"&&m==="signup"));
  render();
 }
-$("sideLogin").onclick=()=>setAuth("login");
-$("sideSignup").onclick=()=>setAuth("signup");
+function setSide(s){side=s;setAuth("login")}
+$("sideTeacher").onclick=()=>setSide("teacher");
+$("sideParent").onclick=()=>setSide("parent");
+$("tShowSignupBtn").onclick=()=>setAuth("signup");
+$("tShowLoginBtn").onclick=()=>setAuth("login");
+$("pShowSignupBtn").onclick=()=>setAuth("signup");
+$("pShowLoginBtn").onclick=()=>setAuth("login");
 
 /* sign up demarcation */
 function setSignRole(r){
@@ -237,7 +259,7 @@ $("roleSubject").onclick=()=>setSignRole("subject");
 $("signUpBtn").onclick=()=>{
  const name=$("suName").value.trim(),phone=$("suPhone").value.trim(),email=$("suEmail").value.trim().toLowerCase(),pass=$("suPass").value;
  if(!name||!phone||!email||!pass){alert("Fill name, phone number, email and password to sign up.");return}
- if(teachers.some(t=>t.email===email)){alert("That email already signed up. Log in below.");return}
+ if(teachers.some(t=>t.email===email)){alert("That email already signed up. Use the login button.");return}
  const t={name,role:signRole,subject:signRole==="subject"?$("suSubject").value:"",cls:signRole==="form"?$("suClass").value:"",phone,email,pass};
  teachers.push(t);save();startTeacher(t);
 };
@@ -253,7 +275,7 @@ $("tLoginBtn").onclick=()=>{
  const email=$("tEmail").value.trim().toLowerCase(),pass=$("tPass").value;
  if(email==="parent@faring.school"&&pass==="parent123"){startParent();return}
  const t=teachers.find(x=>x.email===email&&x.pass===pass);
- if(!t){alert("No account with that email and password. Sign up with 02 / sign up, or use a demo account.");return}
+ if(!t){alert("No account with that email and password. Use the sign up button, or use a demo account.");return}
  startTeacher(t);
 };
 $("demoFormBtn").onclick=()=>startTeacher(teachers.find(t=>t.email==="form@faring.school"));
@@ -271,6 +293,19 @@ function logOut(){
 $("tLogout").onclick=logOut;
 $("pLogout").onclick=logOut;
 $("pDemoBtn").onclick=()=>startParent();
+let parents;try{parents=JSON.parse(localStorage.getItem("faringParents")||"[]")}catch(e){parents=[]}
+$("pLoginBtn").onclick=()=>{
+ const email=$("pEmail").value.trim().toLowerCase(),pass=$("pPass").value;
+ if(email==="parent@faring.school"&&pass==="parent123"){startParent();return}
+ if(parents.some(x=>x.email===email&&x.pass===pass)){startParent();return}
+ alert("No account with that email and password. Use the sign up button, or use the demo parent account.");
+};
+$("pSignUpBtn").onclick=()=>{
+ const name=$("psuName").value.trim(),phone=$("psuPhone").value.trim(),email=$("psuEmail").value.trim().toLowerCase(),pass=$("psuPass").value;
+ if(!name||!phone||!email||!pass){alert("Fill name, phone number, email and password to sign up.");return}
+ if(email==="parent@faring.school"||parents.some(x=>x.email===email)){alert("That email already signed up. Use the login button.");return}
+ parents.push({name,phone,email,pass});localStorage.setItem("faringParents",JSON.stringify(parents));startParent();
+};
 
 /* right side views */
 function graph(k){
@@ -348,8 +383,8 @@ function render(){
  const loggedIn=side==="teacher"?!!teacher:parentIn;
  if(!loggedIn){
   $("outLabel").textContent="output / locked";
-  $("outTitle").textContent=authMode==="signup"?"sign up":"login";
-  $("outMeta").textContent=authMode==="signup"?"Form / class teacher and subject teacher are separate.":"Log in to fill subject reports for the week.";
+  $("outTitle").textContent=(side==="teacher"?"teacher ":"parent ")+(authMode==="signup"?"sign up":"login");
+  $("outMeta").textContent=authMode==="signup"?(side==="teacher"?"Form / class teacher and subject teacher are separate.":"Sign up to see subject reports and teacher review."):(side==="teacher"?"Log in to fill subject reports for the week.":"Log in to see subject reports and teacher review.");
   $("panel").innerHTML=`<div class="tabs"><span class="on">overview</span><span>subject reports</span><span>teacher review</span></div><div class="locked"><b>fill it here.</b><p class="muted">Use a demo account on the left, pick a ward, fill every subject for the week, then add the form or class teacher review. Parents log in and see the same report here.</p></div>`;
   return;
  }
