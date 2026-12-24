@@ -76,6 +76,58 @@ svg.graph{width:100%;height:auto;display:block;margin-top:16px}
 footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:rgba(249,246,239,.6);font-size:14px}
 .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btnrow .btn{margin-top:16px}
 .hidden{display:none!important}
+/* Phone layout: clean stack, desktop fixed card above 860px untouched */
+@media(max-width:700px){
+ html,body{overflow-x:hidden}
+ body{font-size:16px}
+ header{padding:16px;gap:8px;flex-wrap:nowrap}
+ .logo{font-size:28px;flex:none}
+ .tag{font-size:11px;text-align:right;line-height:1.4}
+ main{padding:0 16px 48px;width:100%}
+ .hero{padding:24px 0 16px}
+ .eyebrow{margin-bottom:12px}
+ h1{font-size:clamp(36px,11vw,44px);line-height:1.05;letter-spacing:-1px}
+ .sub{font-size:16px;line-height:1.55;margin-top:16px}
+ .sides{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:none;border-radius:24px;padding:8px;gap:8px}
+ .side{min-width:0;min-height:72px;border-radius:16px;padding:12px 8px}
+ .side b{font-size:16px;line-height:1.25}
+ .side span{font-size:12px;line-height:1.35;display:block;margin-top:4px}
+ .tool{display:block;width:100%;height:auto!important;margin-top:16px;border-radius:20px}
+ .controls{padding:16px;max-height:none;overflow:visible;border-right:0;border-bottom:3px dotted #cbd5e1}
+ .output{padding:16px;max-height:none;overflow:hidden}
+ #panel{flex:none;max-height:min(68dvh,640px);overflow-y:auto;overflow-x:hidden;padding-right:8px}
+ label{margin:16px 0 8px}
+ select,input,textarea{min-height:48px;padding:12px;font-size:16px}
+ .btn{min-height:52px;padding:12px 16px;margin-top:12px}
+ .btnrow{gap:8px}
+ .btnrow .btn{margin-top:12px}
+ .note,.whoami{padding:12px;overflow-wrap:anywhere}
+ .whoami{margin-bottom:12px}
+ .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .menu button{min-width:0;min-height:64px;padding:12px;font-size:16px;line-height:1.25}
+ .menu button span{font-size:12px;line-height:1.35}
+ .rolepick{grid-template-columns:1fr 1fr}
+ .rolepick button{min-width:0;min-height:64px;padding:12px 8px;font-size:14px}
+ .outhead{padding-bottom:12px;margin-bottom:16px}
+ .outtop{flex-direction:column;gap:4px}
+ .outhead b{font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+ .outlabel{padding-top:0}
+ .tabs{flex-direction:row;border-radius:999px;padding:4px;gap:4px}
+ .tabs span{min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;padding:8px 4px;font-size:13px;line-height:1.25}
+ .locked{padding:20px 16px}
+ .locked b{font-size:26px}
+ .grid{grid-template-columns:1fr 1fr;gap:12px}
+ .grid .card:last-child{grid-column:1/-1}
+ .card,.subject,.review,.student{padding:12px;min-width:0}
+ .big{font-size:32px}
+ .cols{grid-template-columns:1fr;gap:0}
+ .row{gap:8px}
+ .student .row{flex-wrap:nowrap}
+ .student .row b,.student .row span{min-width:0;overflow-wrap:anywhere}
+ svg.graph{min-width:0}
+ .strip{grid-template-columns:1fr;gap:12px;margin-top:16px}
+ footer{flex-direction:column;gap:4px}
+}
 @media print{header,.controls,.strip,footer,.sides,.hero{display:none}.tool{box-shadow:none;margin:0;height:auto!important}.controls{overflow:visible}.output{padding:0;max-height:none;overflow:visible}#panel{overflow:visible}body{background:#fff}}
 </style></head><body>
 <header><div class="logo">faring<i>.</i></div><div class="tag" id="who">teacher fills / parent sees</div></header>
@@ -230,7 +282,7 @@ function menuItems(){
 function buildMenu(){
  const nav=side==="parent"?$("parentMenu"):$("teacherMenu");
  nav.innerHTML=menuItems().map(([v,t,s])=>`<button type="button" data-v="${v}" class="${view===v?"on":""}">${esc(t)}<span>${esc(s)}</span></button>`).join("");
- nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v;buildMenu();render()});
+ nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v;buildMenu();render();if(window.innerWidth<=700)document.querySelector(".output").scrollIntoView({behavior:"smooth",block:"start"})});
 }
 function setAuth(m){
  authMode=m;
