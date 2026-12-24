@@ -384,7 +384,6 @@ function reportView(k){
  <div id="wa">${esc(reportText(k))}</div>`;
 }
 function render(){
- requestAnimationFrame(fitTool);
  const loggedIn=side==="teacher"?!!teacher:parentIn;
  if(!loggedIn){
   $("outLabel").textContent="output / locked";
@@ -438,23 +437,7 @@ function wire(){
  if(cp)cp.onclick=async()=>{await navigator.clipboard.writeText(reportText(kids[cur]));cp.textContent="Copied. Paste it in WhatsApp."};
 }
 
-/* Card height matches the left column (the shorter side), capped.
-   Both columns scroll inside the card, so a taller right panel
-   never stretches white space under the log out button. */
-function fitTool(){
- const tool=document.querySelector(".tool"),c=document.querySelector(".controls");
- if(!tool||!c)return;
- if(window.innerWidth<=860){tool.style.height="";return}
- tool.style.height="auto";
- c.style.alignSelf="start";
- const leftH=c.offsetHeight;
- c.style.alignSelf="";
- const cap=Math.min(window.innerHeight*0.82,880);
- tool.style.height=Math.min(leftH,cap)+"px";
-}
-let fitTimer;
-window.addEventListener("resize",()=>{clearTimeout(fitTimer);fitTimer=setTimeout(fitTool,120)});
-window.addEventListener("load",fitTool);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTool);
-save();render();fitTool();
+/* Fixed size white card: height stays min(82vh,880px) and the
+   white space under log out stays. Right panel scrolls inside. */
+save();render();
 </script></body></html>
