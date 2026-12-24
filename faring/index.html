@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>faring. teacher fills. parent sees.</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Fredoka:wght@500;600&display=swap');
+*{box-sizing:border-box;margin:0}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+body{font-family:Poppins,Arial,sans-serif;background:#08080a;color:#f9f6ef;font-size:16px;line-height:1.5;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px;max-width:1240px;margin:0 auto}
+.logo{font-size:32px;font-weight:800;letter-spacing:-1px}.logo i{color:#deff61;font-style:normal}
+.tag{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#deff61}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 64px}
+.hero{padding:32px 0}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#deff61;margin-bottom:16px}
+h1{font-size:56px;line-height:1.02;font-weight:800;letter-spacing:-2px;max-width:900px}
+.limeword{color:#deff61;position:relative;display:inline-block}
+.limeword svg{position:absolute;left:18%;bottom:-.18em;width:112%;height:.22em;overflow:visible}
+.limeword path{fill:none;stroke:#deff61;stroke-width:7;stroke-linecap:round}
+.sub{font-size:18px;color:rgba(249,246,239,.8);max-width:760px;margin-top:24px}
+@media(max-width:600px){h1{font-size:40px}.sub{font-size:16px}main{padding:16px}}
+.sides{display:flex;background:#fff;border-radius:999px;padding:8px;gap:8px;max-width:860px;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.side{flex:1;min-height:48px;border:0;background:#fff;border-radius:999px;padding:12px 16px;font-family:Fredoka,sans-serif;cursor:pointer;text-align:center;color:#334155}
+.side b{font-size:18px;font-weight:600;display:block}.side span{color:#475569;font-size:14px;font-family:Poppins,sans-serif}
+.side.on{background:#f97316;color:#08080a}.side.on span{color:#08080a}
+@media(max-width:600px){.sides{flex-direction:column;border-radius:24px}.side{border-radius:16px}}
+.tool{display:grid;grid-template-columns:320px 1fr;background:#fff;color:#334155;border-radius:24px;margin-top:24px;box-shadow:0 32px 64px rgba(0,0,0,.45);overflow:hidden}
+@media(max-width:860px){.tool{grid-template-columns:1fr}}
+.controls{padding:24px;background:#fff;border-right:3px dotted #cbd5e1}
+.output{padding:24px;min-width:0;background:#fff}
+@media(max-width:600px){.controls,.output{padding:16px}}
+label{display:block;font-family:Fredoka,sans-serif;font-size:14px;font-weight:600;margin:16px 0 8px;color:#334155}
+label:first-child{margin-top:0}
+select,input,textarea{width:100%;min-height:48px;font:inherit;font-size:16px;padding:12px 16px;border:2px dotted #94a3b8;border-radius:16px;background:#fff;color:#1e293b}
+textarea{resize:vertical}
+.btn{display:block;width:100%;min-height:56px;margin-top:16px;background:#deff61;color:#08080a;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;text-align:center}
+.btn.orange{background:#f97316;color:#08080a}.btn.dark{background:#08080a;color:#f9f6ef}.btn.ghost{background:#f1f5f9;color:#08080a}
+.note{background:#f8fafc;border:2px dotted #cbd5e1;border-radius:16px;padding:16px;margin-top:16px;font-size:14px;color:#475569}
+.menu{display:grid;gap:8px}
+.menu button{min-height:56px;text-align:left;border:2px dotted #cbd5e1;background:#fff;border-radius:16px;padding:12px 16px;font-family:Fredoka,sans-serif;font-size:18px;font-weight:600;color:#334155;cursor:pointer}
+.menu button span{display:block;font-family:Poppins,sans-serif;font-size:14px;font-weight:400;color:#64748b;margin-top:4px}
+.menu button.on{background:#08080a;color:#deff61;border-color:#08080a}
+.menu button.on span{color:#f9f6ef}
+.whoami{background:#f8fafc;border:2px dotted #cbd5e1;border-radius:16px;padding:16px;margin-bottom:16px;font-size:14px}
+.whoami b{font-family:Fredoka,sans-serif;font-size:18px;color:#1e293b}
+.outhead{border-bottom:4px solid #2563eb;padding-bottom:16px;margin-bottom:24px}
+.outhead b{font-family:Fredoka,sans-serif;font-size:32px;font-weight:600;color:#1e293b}
+.muted{color:#64748b;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card,.subject,.review,.student{background:#fff;border:2px dotted #cbd5e1;border-radius:16px;padding:16px}
+.big{font-size:40px;font-weight:800;letter-spacing:-1px;color:#08080a}
+.bar{height:8px;border-radius:999px;background:#e2e8f0;margin:8px 0;overflow:hidden}.bar b{display:block;height:100%;background:#f97316}
+.row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.subject,.student{margin-bottom:16px}
+.student{width:100%;text-align:left;cursor:pointer;font:inherit;color:#334155;min-height:48px}
+.student.on{border-color:#08080a;background:#f8fafc}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.cols{grid-template-columns:1fr}}
+#wa{white-space:pre-wrap;background:#f8fafc;border:2px dotted #cbd5e1;border-radius:16px;padding:16px;font-size:14px;margin-top:16px;color:#334155}
+.locked{border:2px dotted #cbd5e1;border-radius:16px;padding:32px 24px}
+.locked b{font-family:Fredoka,sans-serif;font-size:32px;font-weight:600;display:block;margin-bottom:8px;color:#1e293b}
+.rolepick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rolepick button{min-height:64px;border:2px dotted #94a3b8;background:#fff;border-radius:16px;padding:12px;font-family:Fredoka,sans-serif;font-size:16px;font-weight:600;color:#334155;cursor:pointer}
+.rolepick button span{display:block;font-family:Poppins,sans-serif;font-size:12px;font-weight:400;color:#64748b;margin-top:4px}
+.rolepick button.on{background:#deff61;color:#08080a;border-color:#08080a}
+.rolepick button.on span{color:#08080a}
+svg.graph{width:100%;height:auto;display:block;margin-top:16px}
+.outtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.outlabel{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ea580c;text-transform:uppercase;white-space:nowrap;padding-top:12px}.tabs{display:flex;background:#f1f5f9;border-radius:999px;padding:8px;gap:8px;margin-bottom:16px}.tabs span{flex:1;text-align:center;padding:12px 8px;border-radius:999px;font-family:Fredoka,sans-serif;font-weight:600;color:#334155}.tabs span.on{background:#08080a;color:#deff61}@media(max-width:600px){.tabs{flex-direction:column;border-radius:24px}}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+@media(max-width:600px){.outtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.outlabel{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ea580c;text-transform:uppercase;white-space:nowrap;padding-top:12px}.tabs{display:flex;background:#f1f5f9;border-radius:999px;padding:8px;gap:8px;margin-bottom:16px}.tabs span{flex:1;text-align:center;padding:12px 8px;border-radius:999px;font-family:Fredoka,sans-serif;font-weight:600;color:#334155}.tabs span.on{background:#08080a;color:#deff61}@media(max-width:600px){.tabs{flex-direction:column;border-radius:24px}}
+.strip{grid-template-columns:1fr}}
+.strip div{background:#111116;border:1px solid #26262e;border-radius:16px;padding:16px;font-size:16px;color:rgba(249,246,239,.8)}
+.strip b{color:#deff61}
+footer{margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:rgba(249,246,239,.6);font-size:14px}
+.hidden{display:none!important}
+@media print{header,.controls,.strip,footer,.sides,.hero{display:none}.tool{box-shadow:none;margin:0}.output{padding:0}body{background:#fff}}
+</style></head><body>
+<header><div class="logo">faring<i>.</i></div><div class="tag" id="who">teacher fills / parent sees</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Faring for schools</div>
+<h1>teacher fills it. parent <span class="limeword">sees<svg viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8 C90 2 210 2 296 7"/><path d="M28 20 C110 14 220 14 292 18"/></svg></span> it.</h1>
+<p class="sub">One side for the teacher, one side for the parent. Teacher logs in, fills each subject report for the week, adds the form or class teacher review. Parent logs in and sees the same report. No chasing.</p></section>
+
+<div class="sides" role="tablist">
+<button class="side on" id="sideLogin"><b>01 / login</b><span>teacher or parent, log in here</span></button>
+<button class="side" id="sideSignup"><b>02 / sign up</b><span>form teacher or subject teacher</span></button>
+</div>
+
+<div class="tool">
+<aside class="controls">
+<div id="authControls">
+ <div id="loginBox">
+  <label>email</label><input id="tEmail" value="form@faring.school" autocomplete="username">
+  <label>password</label><input id="tPass" type="password" value="form123" autocomplete="current-password">
+  <button class="btn orange" id="tLoginBtn">log in -&gt;</button>
+  <button class="btn dark" id="demoFormBtn">use demo form teacher account</button>
+  <button class="btn dark" id="demoSubjectBtn">use demo subject teacher account</button>
+  <button class="btn dark" id="pDemoBtn">use demo parent account</button>
+  <div class="note">Demo form teacher: <b>form@faring.school / form123</b><br>Demo subject teacher: <b>maths@faring.school / maths123</b><br>Demo parent: <b>parent@faring.school / parent123</b><br>Demo only. Real schools get real accounts.</div>
+ </div>
+ <div id="signupBox" class="hidden">
+  <label>sign up: I am a</label>
+  <div class="rolepick">
+   <button type="button" id="roleForm" class="on">Form / Class Teacher<span>ward, attendance, weekly review</span></button>
+   <button type="button" id="roleSubject">Subject Teacher<span>only my subject report</span></button>
+  </div>
+  <label>full name</label><input id="suName" placeholder="Mrs Bello" autocomplete="name">
+  <div id="suSubjectWrap" class="hidden"><label>subject I teach</label>
+   <select id="suSubject"><option>English</option><option>Mathematics</option><option>Basic Science</option><option>Integrated Science</option><option>Social Studies</option><option>Civic Education</option><option>Creative Arts</option></select></div>
+  <div id="suClassWrap"><label>my class</label>
+   <select id="suClass"><option>Primary 5B</option><option>JSS 2A</option><option>Primary 3C</option></select></div>
+  <label>phone number</label><input id="suPhone" placeholder="0803 000 0000" autocomplete="tel" inputmode="tel">
+  <label>email</label><input id="suEmail" placeholder="you@school.edu.ng" autocomplete="email">
+  <label>password</label><input id="suPass" type="password" placeholder="choose a password" autocomplete="new-password">
+  <button class="btn orange" id="signUpBtn">sign up -&gt;</button>
+  <div class="note">Already signed up? Use <b>01 / login</b> above.</div>
+ </div>
+</div>
+<div id="teacherMenuWrap" class="hidden">
+ <div class="whoami" id="whoami"></div>
+ <nav class="menu" id="teacherMenu" aria-label="Teacher options"></nav>
+ <button class="btn dark" id="tLogout">log out</button>
+</div>
+<div id="parentMenuWrap" class="hidden">
+ <div class="whoami"><b>Parent</b><br><span class="muted">Pick an option. It opens on the right.</span></div>
+ <nav class="menu" id="parentMenu" aria-label="Parent options"></nav>
+ <button class="btn dark" id="pLogout">log out</button>
+</div>
+</aside>
+
+<section class="output">
+<div class="outhead"><div class="outtop"><div><b id="outTitle">login</b><div class="muted" id="outMeta">Log in to fill subject reports for the week.</div></div><span class="outlabel" id="outLabel">output / locked</span></div></div>
+<div id="panel"></div>
+</section>
+</div>
+
+<div class="strip">
+<div><b>teacher side:</b><br>subjects for the week, plus form teacher review.</div>
+<div><b>parent side:</b><br>log in, see the same report, any time.</div>
+<div><b>school side:</b><br>one clear report, every week, no chasing.</div>
+</div>
+<footer><span>faring. an Easy Lifestyle product</span><span>demo data stays on this device</span></footer>
+</main>
+<script>
+const DEFAULT=[
+{name:"Adaeze Okafor",cls:"Primary 5B",week:"Week 9",att:96,hwDone:9,hwTotal:10,
+ history:[{w:"W6",att:92,hw:70,avg:72},{w:"W7",att:94,hw:80,avg:76},{w:"W8",att:95,hw:90,avg:79},{w:"W9",att:96,hw:90,avg:81}],
+ subjects:[
+  {name:"English",score:82,last:76,note:"Comprehension answers are fuller. Reading aloud is clear.",by:""},
+  {name:"Mathematics",score:74,last:71,note:"Tables are faster. Word problems need slow practice.",by:""},
+  {name:"Basic Science",score:88,last:84,note:"Strong practical work this week.",by:""},
+  {name:"Social Studies",score:79,last:79,note:"Steady. Map work is improving.",by:""}],
+ review:{by:"Mrs Bello",role:"Form Teacher",mood:"Improving well",text:"Adaeze now volunteers to read aloud and her comprehension answers are fuller. Maths word problems still need slow, step by step practice at home."}},
+{name:"Tobi Adeyemi",cls:"JSS 2A",week:"Week 9",att:92,hwDone:7,hwTotal:10,
+ history:[{w:"W6",att:88,hw:60,avg:73},{w:"W7",att:90,hw:70,avg:75},{w:"W8",att:91,hw:60,avg:77},{w:"W9",att:92,hw:70,avg:79}],
+ subjects:[
+  {name:"English",score:71,last:69,note:"Essay structure is better. Spelling needs checking.",by:""},
+  {name:"Mathematics",score:83,last:80,note:"Confident with algebra this week.",by:""},
+  {name:"Integrated Science",score:76,last:78,note:"Good class work, homework was late twice.",by:""},
+  {name:"Civic Education",score:85,last:82,note:"Strong discussion and neat notes.",by:""}],
+ review:{by:"Mr Osei",role:"Class Teacher",mood:"Steady",text:"Strong in Mathematics and class discussion. Homework is the gap this term, please check his bag each evening."}},
+{name:"Fatima Bello",cls:"Primary 3C",week:"Week 9",att:100,hwDone:10,hwTotal:10,
+ history:[{w:"W6",att:98,hw:90,avg:82},{w:"W7",att:100,hw:100,avg:85},{w:"W8",att:100,hw:90,avg:87},{w:"W9",att:100,hw:100,avg:89}],
+ subjects:[
+  {name:"English",score:91,last:86,note:"Reads above class level. Lovely handwriting.",by:""},
+  {name:"Mathematics",score:87,last:79,note:"Big jump in addition and subtraction.",by:""},
+  {name:"Basic Science",score:84,last:80,note:"Curious and careful in practicals.",by:""},
+  {name:"Creative Arts",score:95,last:92,note:"Finished every task early and helped others.",by:""}],
+ review:{by:"Miss Grace",role:"Form Teacher",mood:"Excellent week",text:"Fatima helps classmates with reading and finished every task early. Keep up the bedtime story routine, it is working."}},
+{name:"Chiamaka Eze",cls:"Primary 5B",week:"Week 9",att:90,hwDone:8,hwTotal:10,
+ history:[{w:"W6",att:86,hw:60,avg:68},{w:"W7",att:88,hw:70,avg:71},{w:"W8",att:90,hw:80,avg:73},{w:"W9",att:90,hw:80,avg:75}],
+ subjects:[
+  {name:"English",score:78,last:74,note:"Good vocabulary. Finish paragraphs.",by:""},
+  {name:"Mathematics",score:70,last:66,note:"Improving with fractions.",by:""},
+  {name:"Basic Science",score:80,last:77,note:"Neat diagrams.",by:""},
+  {name:"Social Studies",score:72,last:70,note:"Steady effort.",by:""}],
+ review:{by:"Mrs Bello",role:"Form Teacher",mood:"Improving well",text:"Chiamaka is settling well and asking good questions in class."}}];
+const DEMO_TEACHERS=[
+ {name:"Mrs Bello",role:"form",cls:"Primary 5B",subject:"",phone:"",email:"form@faring.school",pass:"form123"},
+ {name:"Mr Ade",role:"subject",cls:"",subject:"Mathematics",phone:"",email:"maths@faring.school",pass:"maths123"}];
+let kids,teachers;
+try{kids=JSON.parse(localStorage.getItem("faringDataV3")||"null")||structuredClone(DEFAULT)}catch(e){kids=structuredClone(DEFAULT)}
+try{teachers=JSON.parse(localStorage.getItem("faringTeachers")||"null")||structuredClone(DEMO_TEACHERS)}catch(e){teachers=structuredClone(DEMO_TEACHERS)}
+if(!teachers.some(t=>t.email==="form@faring.school"))teachers.push(...structuredClone(DEMO_TEACHERS));
+let side="teacher",authMode="login",view="ward",cur=0,teacher=null,parentIn=false,signRole="form",classFilter="All classes",query="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){localStorage.setItem("faringDataV3",JSON.stringify(kids));localStorage.setItem("faringTeachers",JSON.stringify(teachers))}
+function hwPct(k){return k.hwTotal?Math.round(k.hwDone/k.hwTotal*100):0}
+function avg(k){return Math.round(k.subjects.reduce((s,x)=>s+x.score,0)/k.subjects.length)}
+function trend(k){const a=k.subjects.reduce((s,x)=>s+x.score,0)/k.subjects.length,b=k.subjects.reduce((s,x)=>s+x.last,0)/k.subjects.length,d=Math.round(a-b);return (d>=0?"+":"")+d+"%"}
+function classes(){return ["All classes",...new Set(kids.map(k=>k.cls))]}
+function teacherLabel(t){return t.role==="form"?"Form / Class Teacher, "+t.cls:"Subject Teacher, "+t.subject}
+
+/* left menus: numbered, click opens right side */
+function menuItems(){
+ if(side==="parent")return[
+  ["ward","01. Ward","select your child"],
+  ["week","02. Week","graph, attendance, homework, trend"],
+  ["subjects","03. Subject Reports","every subject this week"],
+  ["review","04. Teacher Review","form / class teacher review"]];
+ if(teacher&&teacher.role==="subject")return[
+  ["ward","01. Ward","select class, search students"],
+  ["week","02. Week","graph, attendance, homework, trend"],
+  ["mysubject","03. My Subject","input your "+teacher.subject+" report"],
+  ["report","04. Parent View","what the parent will see"]];
+ return[
+  ["ward","01. Ward","select class, search students"],
+  ["week","02. Week","graph, attendance, homework, trend"],
+  ["review","03. Form Review","attendance, homework, weekly review"],
+  ["report","04. Parent View","what the parent will see"]];
+}
+function buildMenu(){
+ const nav=side==="parent"?$("parentMenu"):$("teacherMenu");
+ nav.innerHTML=menuItems().map(([v,t,s])=>`<button type="button" data-v="${v}" class="${view===v?"on":""}">${esc(t)}<span>${esc(s)}</span></button>`).join("");
+ nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v;buildMenu();render()});
+}
+function setAuth(m){
+ authMode=m;
+ $("sideLogin").classList.toggle("on",m==="login");
+ $("sideSignup").classList.toggle("on",m==="signup");
+ $("loginBox").classList.toggle("hidden",m!=="login");
+ $("signupBox").classList.toggle("hidden",m!=="signup");
+ render();
+}
+$("sideLogin").onclick=()=>setAuth("login");
+$("sideSignup").onclick=()=>setAuth("signup");
+
+/* sign up demarcation */
+function setSignRole(r){
+ signRole=r;
+ $("roleForm").classList.toggle("on",r==="form");
+ $("roleSubject").classList.toggle("on",r==="subject");
+ $("suSubjectWrap").classList.toggle("hidden",r!=="subject");
+ $("suClassWrap").classList.toggle("hidden",r!=="form");
+}
+$("roleForm").onclick=()=>setSignRole("form");
+$("roleSubject").onclick=()=>setSignRole("subject");
+$("signUpBtn").onclick=()=>{
+ const name=$("suName").value.trim(),phone=$("suPhone").value.trim(),email=$("suEmail").value.trim().toLowerCase(),pass=$("suPass").value;
+ if(!name||!phone||!email||!pass){alert("Fill name, phone number, email and password to sign up.");return}
+ if(teachers.some(t=>t.email===email)){alert("That email already signed up. Log in below.");return}
+ const t={name,role:signRole,subject:signRole==="subject"?$("suSubject").value:"",cls:signRole==="form"?$("suClass").value:"",phone,email,pass};
+ teachers.push(t);save();startTeacher(t);
+};
+function startTeacher(t){
+ teacher=t;view="ward";
+ if(t.role==="form")classFilter=t.cls;
+ side="teacher";$("authControls").classList.add("hidden");$("parentMenuWrap").classList.add("hidden");$("teacherMenuWrap").classList.remove("hidden");
+ $("whoami").innerHTML=`<b>${esc(t.name)}</b><br>${esc(teacherLabel(t))}<br><span class="muted">${esc(t.email)}${t.phone?" · "+esc(t.phone):""}</span>`;
+ $("who").textContent=t.role==="form"?"form teacher / ward and review":"subject teacher / "+t.subject.toLowerCase()+" only";
+ buildMenu();render();
+}
+$("tLoginBtn").onclick=()=>{
+ const email=$("tEmail").value.trim().toLowerCase(),pass=$("tPass").value;
+ if(email==="parent@faring.school"&&pass==="parent123"){startParent();return}
+ const t=teachers.find(x=>x.email===email&&x.pass===pass);
+ if(!t){alert("No account with that email and password. Sign up with 02 / sign up, or use a demo account.");return}
+ startTeacher(t);
+};
+$("demoFormBtn").onclick=()=>startTeacher(teachers.find(t=>t.email==="form@faring.school"));
+$("demoSubjectBtn").onclick=()=>startTeacher(teachers.find(t=>t.email==="maths@faring.school"));
+function startParent(){
+ parentIn=true;teacher=null;side="parent";view="ward";
+ $("authControls").classList.add("hidden");$("teacherMenuWrap").classList.add("hidden");$("parentMenuWrap").classList.remove("hidden");
+ $("who").textContent="parent logged in / see the report";buildMenu();render();
+}
+function logOut(){
+ teacher=null;parentIn=false;side="teacher";
+ $("teacherMenuWrap").classList.add("hidden");$("parentMenuWrap").classList.add("hidden");$("authControls").classList.remove("hidden");
+ $("who").textContent="teacher fills / parent sees";setAuth("login");
+}
+$("tLogout").onclick=logOut;
+$("pLogout").onclick=logOut;
+$("pDemoBtn").onclick=()=>startParent();
+
+/* right side views */
+function graph(k){
+ const W=640,H=240,P=48,series=[["att","#2563eb","Attendance"],["hw","#f97316","Homework"],["avg","#16a34a","Subject average"]];
+ const x=i=>P+i*(W-2*P)/Math.max(1,k.history.length-1),y=v=>H-P-(v/100)*(H-2*P);
+ let g=`<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Improvement graph for ${esc(k.name)}">`;
+ [0,25,50,75,100].forEach(v=>{g+=`<line x1="${P}" y1="${y(v)}" x2="${W-P}" y2="${y(v)}" stroke="#e2e8f0"/><text x="8" y="${y(v)+4}" font-size="12" fill="#64748b">${v}%</text>`});
+ series.forEach(([key,color])=>{
+  g+=`<polyline fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round" points="${k.history.map((h,i)=>x(i)+","+y(h[key])).join(" ")}"/>`;
+  k.history.forEach((h,i)=>{g+=`<circle cx="${x(i)}" cy="${y(h[key])}" r="6" fill="${color}"><title>${h.w} ${key} ${h[key]}%</title></circle>`});
+ });
+ k.history.forEach((h,i)=>{g+=`<text x="${x(i)-12}" y="${H-16}" font-size="14" fill="#334155">${h.w}</text>`});
+ return g+"</svg>"+`<div class="row" style="margin-top:8px">${series.map(([,c,n])=>`<span><b style="color:${c}">●</b> ${n}</span>`).join("")}</div>`;
+}
+function wardView(){
+ const list=kids.map((k,i)=>({k,i})).filter(({k})=>(classFilter==="All classes"||k.cls===classFilter)&&k.name.toLowerCase().includes(query.toLowerCase()));
+ return `<div class="cols">
+  <div><label>select class</label><select id="classSel">${classes().map(c=>`<option ${c===classFilter?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+  <div><label>search students</label><input id="searchBox" placeholder="Type a student name" value="${esc(query)}"></div></div>
+  <div style="margin-top:24px">${list.length?list.map(({k,i})=>`<button type="button" class="student ${i===cur?"on":""}" data-i="${i}"><span class="row"><b>${esc(k.name)}</b><span>${esc(k.cls)}</span></span><span class="muted">Attendance ${k.att}% · Homework ${k.hwDone} of ${k.hwTotal} · Average ${avg(k)}%</span></button>`).join(""):'<div class="note">No student matches that class and search.</div>'}</div>
+  <div class="note">Selected: <b>${esc(kids[cur].name)}, ${esc(kids[cur].cls)}</b>. Now open 02. Week${side==="teacher"?(teacher.role==="subject"?" or 03. My Subject":" or 03. Form Review"):""} on the left.</div>`;
+}
+function weekView(k){
+ return `<div class="grid">
+  <div class="card"><div class="muted">Attendance</div><div class="big">${k.att}%</div><div class="bar"><b style="width:${k.att}%"></b></div><p class="muted">Present this term</p></div>
+  <div class="card"><div class="muted">Homework done</div><div class="big">${hwPct(k)}%</div><div class="bar"><b style="width:${hwPct(k)}%"></b></div><p class="muted">${k.hwDone} of ${k.hwTotal} assignments completed</p></div>
+  <div class="card"><div class="muted">Overall trend</div><div class="big">${trend(k)}</div><p class="muted">Subject average now ${avg(k)}%, vs last week</p></div></div>
+  <div class="card" style="margin-top:16px"><b>Improvement, week by week</b><p class="muted">Attendance, assignments completed and subject average, from the numbers teachers entered.</p>${graph(k)}</div>`;
+}
+function subjectsView(k){
+ return k.subjects.map(s=>`<div class="subject"><div class="row"><b>${esc(s.name)}</b><span>${s.score}% <span class="muted">(last week ${s.last}%)</span></span></div>
+ <div class="bar"><b style="width:${s.score}%"></b></div><p>${esc(s.note)}</p>${s.by?`<p class="muted" style="margin-top:8px">Subject teacher: ${esc(s.by)}</p>`:""}</div>`).join("");
+}
+function reviewView(k){
+ return `<div class="review" style="margin:0"><div class="muted">${esc(k.review.role)} review, ${esc(k.week)}</div>
+ <p style="font-family:Fredoka,sans-serif;font-size:32px;margin:8px 0;color:#1e293b">${esc(k.review.mood)}</p>
+ <p>${esc(k.review.text)}</p><p class="muted" style="margin-top:16px">Signed: ${esc(k.review.by)}, ${esc(k.review.role)}</p></div>`;
+}
+function mySubjectView(k){
+ let s=k.subjects.find(x=>x.name===teacher.subject);
+ if(!s)return `<div class="locked"><b>not your subject here.</b><p class="muted">${esc(k.name)} in ${esc(k.cls)} has no ${esc(teacher.subject)} report slot yet. Pick another student in 01. Ward, or ask the form teacher to add the subject.</p></div>`;
+ return `<div class="note" style="margin:0 0 16px">You are signed in as <b>${esc(teacher.name)}, Subject Teacher for ${esc(teacher.subject)}</b>. You can input only the ${esc(teacher.subject)} report for ${esc(k.name)}. Other subjects and the form review are locked to their teachers.</div>
+ <label>${esc(teacher.subject)} score this week %</label><input id="msScore" type="number" min="0" max="100" value="${s.score}">
+ <label>score last week %</label><input id="msLast" type="number" min="0" max="100" value="${s.last}">
+ <label>my subject report</label><textarea id="msNote" rows="4">${esc(s.note)}</textarea>
+ <button class="btn orange" id="msSave">save ${esc(teacher.subject)} report -&gt;</button>
+ <div class="note" id="msNote2">Saved report goes straight into the parent view.</div>
+ <div style="margin-top:24px"><b>Other subjects, read only</b><div style="margin-top:16px">${subjectsView(k)}</div></div>`;
+}
+function formReviewView(k){
+ return `<div class="note" style="margin:0 0 16px">You are signed in as <b>${esc(teacher.name)}, Form / Class Teacher${teacher.cls?", "+esc(teacher.cls):""}</b>. You own attendance, homework and the weekly review for ${esc(k.name)}. Subject reports belong to subject teachers, shown read only below.</div>
+ <div class="cols">
+  <div><label>week</label><input id="frWeek" value="${esc(k.week)}"></div>
+  <div><label>attendance %</label><input id="frAtt" type="number" min="0" max="100" value="${k.att}"></div>
+  <div><label>assignments completed</label><input id="frDone" type="number" min="0" value="${k.hwDone}"></div>
+  <div><label>assignments given</label><input id="frTotal" type="number" min="1" value="${k.hwTotal}"></div>
+ </div>
+ <label>this week overall</label><select id="frMood">${["Improving well","Steady","Needs support","Excellent week"].map(m=>`<option ${m===k.review.mood?"selected":""}>${m}</option>`).join("")}</select>
+ <label>form / class teacher review</label><textarea id="frText" rows="4">${esc(k.review.text)}</textarea>
+ <button class="btn orange" id="frSave">save form review -&gt;</button>
+ <div class="note" id="frNote">Saving also updates the 02. Week graph for this week.</div>
+ <div style="margin-top:24px"><b>Subject reports, read only</b><div style="margin-top:16px">${subjectsView(k)}</div></div>`;
+}
+function reportText(k){
+ return `FARING WEEKLY REPORT\n${k.name}, ${k.cls}, ${k.week}\nAttendance: ${k.att}% | Homework: ${k.hwDone} of ${k.hwTotal} (${hwPct(k)}%) | Trend: ${trend(k)}\n\nSubject reports:\n${k.subjects.map(s=>"- "+s.name+": "+s.score+"% (last week "+s.last+"%)\n  "+s.note+(s.by?"\n  Subject teacher: "+s.by:"")).join("\n")}\n\n${k.review.role} review (${k.review.mood}):\n${k.review.text}\n- ${k.review.by}, ${k.review.role}`;
+}
+function reportView(k){
+ return weekView(k)+`<div style="margin-top:24px"><b>Subject reports</b><div style="margin-top:16px">${subjectsView(k)}</div></div>
+ <div style="margin-top:8px">${reviewView(k)}</div>
+ <button class="btn" id="copyBtn">copy report for WhatsApp</button>
+ <button class="btn dark" onclick="print()">print report</button>
+ <div id="wa">${esc(reportText(k))}</div>`;
+}
+function render(){
+ const loggedIn=side==="teacher"?!!teacher:parentIn;
+ if(!loggedIn){
+  $("outLabel").textContent="output / locked";
+  $("outTitle").textContent=authMode==="signup"?"sign up":"login";
+  $("outMeta").textContent=authMode==="signup"?"Form / class teacher and subject teacher are separate.":"Log in to fill subject reports for the week.";
+  $("panel").innerHTML=`<div class="tabs"><span class="on">overview</span><span>subject reports</span><span>teacher review</span></div><div class="locked"><b>fill it here.</b><p class="muted">Use a demo account on the left, pick a ward, fill every subject for the week, then add the form or class teacher review. Parents log in and see the same report here.</p></div>`;
+  return;
+ }
+ $("outLabel").textContent="output / open";
+ const k=kids[cur],item=menuItems().find(m=>m[0]===view);
+ $("outTitle").textContent=(item?item[1]+" / ":"")+k.name;
+ $("outMeta").textContent=k.cls+", "+k.week+" report"+(side==="teacher"?" · "+teacherLabel(teacher):" · parent view");
+ if(view==="ward")$("panel").innerHTML=wardView();
+ else if(view==="week")$("panel").innerHTML=weekView(k);
+ else if(view==="mysubject")$("panel").innerHTML=mySubjectView(k);
+ else if(view==="review"&&side==="teacher")$("panel").innerHTML=formReviewView(k);
+ else if(view==="subjects")$("panel").innerHTML=subjectsView(k);
+ else if(view==="review")$("panel").innerHTML=reviewView(k);
+ else $("panel").innerHTML=reportView(k);
+ wire();
+}
+function wire(){
+ const cs=$("classSel"),sb=$("searchBox");
+ if(cs)cs.onchange=()=>{classFilter=cs.value;render();const n=$("searchBox");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
+ if(sb)sb.oninput=()=>{query=sb.value;const pos=sb.selectionStart;render();const n=$("searchBox");n.focus();n.setSelectionRange(pos,pos)};
+ document.querySelectorAll(".student").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()});
+ const ms=$("msSave");
+ if(ms)ms.onclick=()=>{
+  const k=kids[cur],s=k.subjects.find(x=>x.name===teacher.subject);
+  s.score=Math.max(0,Math.min(100,+$("msScore").value||0));
+  s.last=Math.max(0,Math.min(100,+$("msLast").value||0));
+  s.note=$("msNote").value.trim();s.by=teacher.name;
+  const h=k.history[k.history.length-1];if(h)h.avg=avg(k);
+  save();$("msNote2").textContent="Saved. Open 04. Parent View to see exactly what the parent sees.";
+ };
+ const fr=$("frSave");
+ if(fr)fr.onclick=()=>{
+  const k=kids[cur];
+  k.week=$("frWeek").value.trim()||k.week;
+  k.att=Math.max(0,Math.min(100,+$("frAtt").value||0));
+  k.hwDone=Math.max(0,+$("frDone").value||0);
+  k.hwTotal=Math.max(1,+$("frTotal").value||1);
+  if(k.hwDone>k.hwTotal)k.hwDone=k.hwTotal;
+  k.review={by:teacher.name,role:"Form Teacher",mood:$("frMood").value,text:$("frText").value.trim()};
+  const label="W"+(k.week.replace(/\D/g,"")||k.history.length+5);
+  const h=k.history.find(x=>x.w===label)||k.history[k.history.length-1];
+  Object.assign(h,{w:label,att:k.att,hw:hwPct(k),avg:avg(k)});
+  save();$("frNote").textContent="Saved. 02. Week graph and 04. Parent View are updated.";
+ };
+ const cp=$("copyBtn");
+ if(cp)cp.onclick=async()=>{await navigator.clipboard.writeText(reportText(kids[cur]));cp.textContent="Copied. Paste it in WhatsApp."};
+}
+save();render();
+</script></body></html>
